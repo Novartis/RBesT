@@ -191,3 +191,14 @@ over an R script instead. To get help with setup, ask your agent:
 
 For Windows and manual setups, see btw's
 [MCP documentation](https://posit-dev.github.io/btw/reference/mcp.html).
+
+# Saving your inputs
+
+The agent can record the choices you made for a prior or a trial design
+as a short YAML block, the *design specification*: on request ("save my
+inputs as YAML"), and at the top of the R scripts it writes for a planned
+trial. Hand the block to a later session and the agent continues from
+your choices instead of repeating its questions. **The specification
+reproduces the inputs only:** the R code written from it can differ
+between agents and sessions, and results that involve MCMC can differ
+slightly between platforms and package versions.

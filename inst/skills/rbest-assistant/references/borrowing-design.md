@@ -4,24 +4,37 @@ Use when a two-arm trial is being planned with an informative (MAP) prior for
 the control arm: what to aim for, which designs to compare, and under which
 scenarios to evaluate them. The mechanics of `decision2S`, `oc2S` and `pos2S`
 are in [design](./design.md); deriving and robustifying the prior in
-[map-prior](./map-prior.md) and [prior-tuning](./prior-tuning.md).
+[map-prior](./map-prior.md) and [prior-setup](./prior-setup.md).
 
 This file gives a direction of thinking, not a fixed procedure. The user and
 you are expected to explore the design space along these lines.
 
 ## Follow-ups to settle first
 
-1. **The goal.** Either *reduce the total sample size* by enrolling fewer
-   controls, or *keep the total sample size N fixed* and shift the allocation
-   towards active (2:1, say), with the prior supplementing the smaller control
-   arm. The second can give more information — and gives more data on the
-   active treatment — from the same resources.
-2. **The setting.** Exploratory (the sponsor's own risk) or confirmatory. For a
+1. **The sample size rationale — ask this first.** A trial sample size
+   rests on the conventional 1:1 design: an assumed control value, a
+   treatment effect under the alternative and its scale (risk difference, log
+   odds ratio, mean difference, log hazard ratio), a target power and a
+   significance level. Ask for these and for the N they give. While the
+   sample size is still to be chosen this is blocking: do not propose sample
+   sizes without it, and do not invent an alternative. If the user states
+   the sample sizes, ask for the rationale once and, if it is not given,
+   proceed with the stated sizes and say that no rationale was given.
+2. **The goal — do not assume it.** Is that *total sample size N kept*, and
+   the intent an unequal allocation in favour of active (2:1 or 3:2, say), with the
+   prior supplementing the smaller control arm? Or does the control arm
+   really have to shrink, so that the *total sample size is reduced*? The
+   first can give more information — and gives more data on the active
+   treatment — from the same resources.
+3. **What to vary.** Depending on the context the user may want to compare
+   several sample sizes, several assumptions for the alternative, or several
+   power levels. Ask which; each variant stays tied to the rationale.
+4. **The setting.** Exploratory (the sponsor's own risk) or confirmatory. For a
    confirmatory trial the prior, the robust weight and the evaluation are to be
    agreed with the health authority early; say so.
-3. **The planned treatment effect and its scale** (risk difference, log odds
-   ratio, mean difference, log hazard ratio), as used for the sample size.
-4. **The candidate allocation(s)** and total sample size(s).
+5. **The candidate allocation(s).** Any ratio in favour of active is
+   possible — 2:1, 3:2, 3:1 — not only whole-number R:1 ratios. Ask; do not
+   assume 2:1.
 
 ## Analysis priors and design priors
 
@@ -58,36 +71,115 @@ object is what the final analysis will use.
 | Control analysis prior | Allocation | What it shows |
 |---|:---:|---|
 | Non-informative | 1:1 | The conventional design |
-| Non-informative | R:1 | The trial data alone — what is left if nothing is borrowed |
-| MAP | R:1 | Full use of the historical information |
-| Robust MAP | R:1 | The planned design |
+| Non-informative | unequal | The trial data alone — what is left if nothing is borrowed |
+| MAP | unequal | Full use of the historical information |
+| Robust MAP | unequal | The planned design |
+
+"Unequal" is the planned allocation in favour of active, e.g. 2:1 or 3:2.
 
 For the fixed-N goal all four have the same total N; for the reduction goal the
 1:1 design has the conventional, larger N.
 
+The conventional sample size comes from the user's rationale. If only the
+alternative and the power are given, compute it: either with R's `power.*`
+functions (`power.prop.test()`, `power.t.test()`), or with RBesT itself as
+the 1:1 design with non-informative priors, as below.
+
+"Non-informative" always means a **proper** prior: a unit-information prior
+— for a binary endpoint by convention the uniform `Beta(1, 1)` — or
+Jeffreys' prior (`Beta(1/2, 1/2)` for a binary endpoint). Never an improper
+or arbitrarily wide one.
+
 ```r
 library(RBesT)
+library(dplyr)
+library(purrr)
+
 map_ctrl <- mixbeta(c(0.7, 18, 133), c(0.3, 3.5, 15)) # stands in for a MAP prior
 rob_ctrl <- robustify(map_ctrl, weight = 0.2, mean = 0.5)
-flat <- mixbeta(c(1, 1, 1))
+flat <- mixbeta(c(1, 1, 1)) # non-informative, proper
 success <- decision2S(0.975, 0, lower.tail = FALSE)
 
-designs <- list( # fixed N = 90
-  flat_1to1 = oc2S(flat, flat, 45, 45, success),
-  flat_2to1 = oc2S(flat, flat, 60, 30, success),
-  map_2to1 = oc2S(flat, map_ctrl, 60, 30, success),
-  rmap_2to1 = oc2S(flat, rob_ctrl, 60, 30, success)
+## sample size rationale: control 15%, odds ratio 3, one-sided 2.5%, power 80%
+ctrl_plan <- 0.15
+trt_plan <- inv_logit(logit(ctrl_plan) + log(3))
+n_arm <- power.prop.test(
+  p1 = ctrl_plan, p2 = trt_plan,
+  sig.level = 0.025, power = 0.80, alternative = "one.sided"
+)$n |> ceiling()
+
+allocation <- c(2, 1) # active : control; c(3, 2) for 3:2
+n_total <- 2 * n_arm # kept fixed
+n_trt <- round(n_total * allocation[1] / sum(allocation))
+n_ctrl <- n_total - n_trt
+
+designs <- list(
+  flat_1to1 = oc2S(flat, flat, n_arm, n_arm, success),
+  flat_unequal = oc2S(flat, flat, n_trt, n_ctrl, success),
+  map_unequal = oc2S(flat, map_ctrl, n_trt, n_ctrl, success),
+  rmap_unequal = oc2S(flat, rob_ctrl, n_trt, n_ctrl, success)
 )
 
-theta_ctrl <- c(0.05, 0.10, 0.15, 0.20, 0.30, 0.40) # around and away from the prior
-theta_trt <- inv_logit(logit(theta_ctrl) + log(3)) # planned effect: odds ratio 3
+## the standard view: vary the treatment effect at the planned control value
+effect_grid <- tibble(
+  odds_ratio = c(1, 1.5, 2, 3, 4), # 1 = no effect, 3 = planned effect
+  theta_ctrl = ctrl_plan,
+  theta_trt = inv_logit(logit(theta_ctrl) + log(odds_ratio))
+)
+## in addition: vary the control value, which is where the prior acts
+control_grid <- tibble(
+  theta_ctrl = c(0.05, 0.10, 0.15, 0.20, 0.30, 0.40), # around and away from the prior
+  theta_trt = inv_logit(logit(theta_ctrl) + log(3)) # planned effect throughout
+)
 
 ## each design is a function of the true (active, control) parameters
-data.frame(theta_ctrl, sapply(designs, do.call, list(theta_ctrl, theta_ctrl))) # type I error
-data.frame(theta_ctrl, sapply(designs, do.call, list(theta_trt, theta_ctrl))) # power
+by_effect <- list()
+by_control <- list()
+for (design in names(designs)) {
+  oc <- designs[[design]]
+  by_effect[[design]] <- effect_grid |>
+    mutate(success = oc(theta_trt, theta_ctrl)) # type I error where odds_ratio is 1
+  by_control[[design]] <- control_grid |>
+    mutate(
+      type_1_error = oc(theta_ctrl, theta_ctrl),
+      power = oc(theta_trt, theta_ctrl)
+    )
+}
+bind_rows(by_effect, .id = "design")
+bind_rows(by_control, .id = "design")
 ```
 
-Plot or tabulate over the whole plausible range of the control parameter, not
+**Which truths to vary.** The standard presentation varies the *treatment
+effect* at the planned control value: the probability of success from no
+effect (the type I error) through the planned effect and beyond. Show this
+first, by default. Because the prior sits on the control arm, then also vary
+the *control value*, with no effect and with the planned effect. Do not show
+the second without the first.
+
+The same comparison for variants of the rationale, here the planned design
+for two target power levels. Vary the assumed alternative or N itself in
+the same way; for the reduction goal keep the active arm fixed and vary the
+control arm instead. The prior adds a fixed amount of information, so its
+influence on the result is larger in a small trial and fades as N grows:
+
+```r
+oc_by_power <- list()
+for (target_power in c(0.80, 0.90)) {
+  ## own names: n_arm, n_trt and n_ctrl of the planned design stay as they are
+  n_arm_alt <- power.prop.test(
+    p1 = ctrl_plan, p2 = trt_plan,
+    sig.level = 0.025, power = target_power, alternative = "one.sided"
+  )$n |> ceiling()
+  n_trt_alt <- round(2 * n_arm_alt * allocation[1] / sum(allocation))
+  n_ctrl_alt <- 2 * n_arm_alt - n_trt_alt
+  oc <- oc2S(flat, rob_ctrl, n_trt_alt, n_ctrl_alt, success)
+  oc_by_power[[paste0(100 * target_power, "%, N = ", 2 * n_arm_alt)]] <- effect_grid |>
+    mutate(success = oc(theta_trt, theta_ctrl))
+}
+bind_rows(oc_by_power, .id = "target_power")
+```
+
+For the control value, plot or tabulate over its whole plausible range, not
 at the prior mean only. Take the range from what the historical data support —
 the central 95% interval of the MAP prior (`summary(map_ctrl)`), somewhat
 widened — and say so; far outside it the type I error of a borrowing design
@@ -112,7 +204,7 @@ data the trial will observe. If they agree with the prior, the gain is largest.
 The more they disagree, the smaller it gets, down to a posterior that is less
 clear than one without the prior, and a biased one: robustification limits the
 bias but does not remove it. The table above shows exactly this as a function
-of the true control value, and the R:1 design without borrowing shows the price
+of the true control value, and the unequal design without borrowing shows the price
 of the unequal allocation when the prior does not help.
 
 To make this visible, compare the ESS of the control posterior with that of the
@@ -120,11 +212,12 @@ prior for every possible control outcome, next to how likely each outcome is if
 the MAP prior holds:
 
 ```r
-n_ctrl <- 30
-r_ctrl <- 0:n_ctrl
-ess_gain <- sapply(r_ctrl, function(r) ess(postmix(rob_ctrl, r = r, n = n_ctrl))) - ess(rob_ctrl)
-likely <- dmix(preddist(map_ctrl, n = n_ctrl), r_ctrl) # prior predictive of the outcome
-round(data.frame(r_ctrl, ess_gain, likely), 2)
+## n_ctrl: control arm of the planned design, from above
+tibble(r_ctrl = 0:n_ctrl) |>
+  mutate(
+    ess_gain = map_dbl(r_ctrl, \(r) ess(postmix(rob_ctrl, r = r, n = n_ctrl))) - ess(rob_ctrl),
+    likely = dmix(preddist(map_ctrl, n = n_ctrl), r_ctrl) # prior predictive of the outcome
+  )
 ```
 
 Outcomes in line with the prior add more information than the `n_ctrl` patients
@@ -155,13 +248,34 @@ truths to expect is a separate question:
    result, not a sign that something went wrong.
 2. **Deviations from it** are what other design priors are for. Offer them as
    sensitivity scenarios, one at a time:
-   - a MAP prior derived with another heterogeneity prior
+   - a MAP prior derived under another plausible assumption. The most
+     important one is usually the prior for the heterogeneity τ: with the
+     few historical studies that are common, the data inform τ only weakly
+     and its prior carries much of the result. Ask the user which
+     alternative τ prior is plausible
      (`update(map_fit, tau.prior = ...)`, then `automixfit`);
    - uncertainty on the treatment effect instead of a point value;
    - a shift of the control truth, e.g. motivated by a time trend (below).
 
-The **robust MAP prior is not a design prior**: robustification acts through
-updating with data, which never happens to a design prior. Use the MAP prior.
+   These are alternative truths for the design as planned: the analysis
+   priors stay as chosen. Do not offer the product of several analysis
+   priors with several design priors; evaluate the alternative design
+   priors for the designs already being compared.
+
+**Robustification belongs to analysis priors, not to design priors.** The
+control design prior is the MAP prior, or a variant of it as above. Do not
+offer a robust MAP prior among the design priors, and do not mention it when
+design priors are discussed — the user did not ask, and it blurs the
+distinction between the two kinds of prior.
+
+Only if the user asks about a robust MAP prior as design prior, give the
+reason against it: a design prior is merely the density over which the
+operating characteristics are averaged (marginalized). It is never updated
+with data, so its robust component is never down-weighted, which is the one
+thing robustification is for. It would only add truths spread over the whole
+range with a fixed weight, which nobody holds as a prediction for the new
+trial. Evaluate it only when the user asks for it directly, after giving
+this warning, and label the result accordingly.
 
 `pos2S` cannot compute these averages, because it treats the two arms as
 independent. Use the recipe "Assurance over a design prior that links the arms"
@@ -203,4 +317,4 @@ assumption behind the analysis prior itself. What can be done about it:
 ## Next steps
 
 [design](./design.md) for the assurance recipe, boundaries and interim PoS;
-[prior-tuning](./prior-tuning.md) for the robust weight and the ESS.
+[prior-setup](./prior-setup.md) for the robust weight and the ESS.

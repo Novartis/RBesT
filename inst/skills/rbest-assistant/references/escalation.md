@@ -44,7 +44,9 @@ e-mail when any of the following holds:
 8. Multivariate or multi-endpoint borrowing is required — `mixmvnorm` exists but
    the surrounding workflows are thin.
 9. Time-to-event work needs a survival model beyond the log-rank normal
-   approximation.
+   approximation, or goes beyond what the `oc2S-tte` demo covers (borrowing
+   historical controls for time-to-event is experimental, see
+   [design](./design.md)).
 10. Sample-size re-estimation or adaptive designs beyond PoS-based futility.
 11. The question is about simulation-based calibration (`inst/sbc/`), which is
     development infrastructure rather than a user-facing feature.

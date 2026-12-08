@@ -1,6 +1,7 @@
 # Version Notes
 
-The rest of this skill is written against **RBesT 1.12-1**. Have the user run
+The rest of this skill is written against the target version stated in
+`SKILL.md`. Have the user run
 `packageVersion("RBesT")` before giving version-dependent advice.
 
 ## Why did my numbers change?
@@ -12,13 +13,15 @@ The rest of this skill is written against **RBesT 1.12-1**. Have the user run
 | `oc2S`/`pmixdiff`/`ess` differ slightly | Gaussian quadrature replaced adaptive Gauss-Kronrod on identity-link paths | 1.10-0 |
 | A `gMAP` fit explores differently, or divergences appear/disappear | sum-to-zero parametrization, automatic partial centering, `adapt_delta` 0.99 → 0.95 | 1.12-0 |
 | `decision2S_boundary`/`oc2S`/`pos2S` results for a normal endpoint differ, possibly a lot (e.g. an OC of `0` that is now `1`) | two bugs fixed for normal endpoints: outcomes where the decision does not depend on sample 1 were dropped (with `family`), and the adaptive boundary could be traced too coarsely for mixture priors | 1.12-1 |
+| `qmix` of a predictive distribution for counts (`preddist` of a beta or gamma mixture: beta-binomial, gamma-Poisson) gives another quantile | two bugs fixed: quantiles with `lower.tail = FALSE` were wrong, and a quantile was too large by one when `p` equals the distribution function at a jump. `qmix` now follows the definition of discrete quantiles of `stats::qbinom` | 1.12-2 |
+| `decision2S_boundary` for a normal endpoint with `family` returns `-Inf`/`Inf` where it returned `-1e100`/`1e100` | the critical value for outcomes of sample 2 at which the decision does not depend on sample 1 is now infinite; comparing with `1e100` was unreliable across platforms | 1.12-2 |
 | Normal / MVN mixture fits are numerically different from pre-1.7-2 | the EM is now deterministic and no longer seed-dependent | 1.7-2 |
 
 ## Why did my code break?
 
 | Error | Cause | Fix |
 |---|---|---|
-| `$fit` is `NULL`, or `rstan::extract` on a `gMAP` object fails | the raw `stanfit` slot was removed when posterior storage moved to `posterior` draws objects | use `as_draws()`, `as_draws_matrix()`, … or `as.matrix()` |
+| `$fit` is `NULL`, or `rstan::extract` on a `gMAP` object fails | the raw `stanfit` slot was removed when posterior storage moved to `posterior` draws objects | use `as_draws()`, `as_draws_rvars()`, `as_draws_matrix()`, … (`as.matrix()` on a `gMAP` object is deprecated) |
 | Warmup draws are missing | warmup is no longer stored | `options(RBesT.MC.save_warmup = TRUE)`, then `inc_warmup = TRUE` |
 | Code indexing draws by column position picks the wrong variable | variable order is now `theta`, `tau`, `beta`, `theta_pred`, `theta_resp_pred`, `lp__` | index by name |
 | `write_mix_json` now errors or warns | it refuses to silently round all weights to zero | raise `digits` |
@@ -39,6 +42,17 @@ Plus `Ngrid = 10` as an argument to `oc2S`/`pos2S`/`decision2S_boundary` for the
 pre-1.11 grid density. Use these to reproduce old numbers, not as defaults.
 
 ## What became available when
+
+**1.12-2** — bugfix release, no change to exported functions or arguments.
+`qmix` for beta-binomial and gamma-Poisson mixtures gave wrong quantiles with
+`lower.tail = FALSE` and was too large by one when `p` equals the
+distribution function at a jump; anyone who took quantiles of a predictive
+distribution for counts with an earlier version should recompute them.
+`decision2S_boundary` for normal endpoints with `family` returns `-Inf` or
+`Inf` instead of `-1e100` or `1e100` where the decision does not depend on
+the outcome of sample 1: test such values with `is.infinite()`, not by
+comparing with `1e100`. The `rbest-assistant` skill was refined with a focus
+on trial design and gained the design specification.
 
 **1.12-1** — bugfix release for two-sample designs with normal endpoints.
 `decision2S_boundary`, `oc2S` and `pos2S` were wrong, possibly entirely, when

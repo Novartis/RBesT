@@ -36,9 +36,17 @@ per-study sample sizes, set it by hand afterwards with `sigma(mix) <- ...`.
   conservative one.
 - **Log variance**: sampling SD of a log variance is √2, so `HalfNormal(0, √2/2)`
   is very conservative and `√2/4` conservative.
+- Offer these two per endpoint, very conservative and conservative, and
+  nothing else unless the user asks. For normal data always scale by σ.
 - With few historical studies the data say little about τ, so this prior
-  largely decides how much is borrowed: show the sensitivity. With a single
-  study τ is not estimable at all and the prior needs an external rationale.
+  largely decides how much is borrowed: show the sensitivity.
+- **A single historical study**: the MAP approach still applies, but τ is not
+  estimable at all. The τ prior then needs an external rationale — evidence
+  from related diseases whose relevance can be justified, or, with individual
+  patient data, heterogeneity between strata such as centre or region (which
+  cannot capture all between-trial heterogeneity). Robustify, look at a range
+  of plausible weights, and plan a sensitivity analysis with alternative τ
+  priors.
 - **`beta.prior`**: a single number is the SD with mean 0; `cbind(mean, SD)` sets
   both. For the intercept a unit-information prior — precision of a single
   observation — is the usual recommendation.
@@ -199,6 +207,11 @@ plot(map_mix)$mix
 at `plot(...)$mix` — the density overlay on the sample histogram. If it fits
 poorly, override with `mixfit(map_bin, type = "beta", Nc = 3)`.
 
+If the prior is meant for a trial, the next step after robustification is to
+record it: written to a JSON file with `write_mix_json()` and read back, the
+restored mixture is the pre-specified trial prior — see "Record the prior" in
+[prior-setup](./prior-setup.md).
+
 ## Sensitivity and refits
 
 `update()` works on a `gMAP` object through `stats::update.default` and the
@@ -226,6 +239,8 @@ Defaults changed; the model did not. Relevant when diagnosing a fit:
 
 ## Next steps
 
-[prior-tuning](./prior-tuning.md) for ESS and robustification,
+[prior-setup](./prior-setup.md) for ESS and robustification,
 [analysis](./analysis.md) for using the prior on data,
-[design](./design.md) for operating characteristics.
+[design](./design.md) for operating characteristics. If the prior is meant
+for a planned trial, suggest [borrowing-design](./borrowing-design.md): the
+designs to compare and the design priors to evaluate them under.

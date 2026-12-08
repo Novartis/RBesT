@@ -16,6 +16,12 @@ success, interim/futility rules, and co-data designs.
 `pos*` integrates θ over a design prior (probability of success, assurance).
 Same design, different question. Say which one the user actually wants.
 
+**With a MAP prior in the design**, do not evaluate the planned design in
+isolation. Suggest the comparison of four control analysis priors and the
+evaluation under design priors from [borrowing-design](./borrowing-design.md),
+"Designs to compare" and "Scenarios to evaluate". Vary the treatment effect
+at the planned control value first; the control value in addition.
+
 ## Building the decision
 
 `decision1S(pc = 0.975, qc = 0, lower.tail = TRUE)` encodes
@@ -60,13 +66,32 @@ oc(theta1 = c(0.4, 0.5), theta2 = c(0.25, 0.25))
 ```
 
 `decision2S_boundary(prior1, prior2, n1, n2, decision)` gives the critical value
-of arm 1 as a function of the arm 2 outcome.
+of arm 1 as a function of the arm 2 outcome. For a normal endpoint with
+`family` the critical value is `-Inf` or `Inf` at arm 2 outcomes for which
+the decision does not depend on arm 1.
 
 ## Normal endpoints and other exponential families
 
 Normal methods take `sigma` (`sigma1`/`sigma2` in the two-sample case). It
 defaults to the prior's reference scale, so pass it explicitly whenever the
 prior carries none.
+
+A two-arm design for a normal endpoint with known σ, robust MAP prior for
+control and a unit-information prior for active (lower values are better):
+
+```r
+sigma_crohn <- 88
+map_norm <- mixnorm(c(0.6, -50, 12), c(0.4, -48, 30), sigma = sigma_crohn) # stands in for a MAP prior
+rob_norm <- robustify(map_norm, weight = 0.2, mean = -50, sigma = sigma_crohn)
+weak_norm <- mixnorm(c(1, -50, 1), sigma = sigma_crohn, param = "mn")
+
+success_norm <- decision2S(0.975, 0, lower.tail = TRUE) # Pr(active - control < 0) > 0.975
+oc_norm <- oc2S(weak_norm, rob_norm,
+  n1 = 40, n2 = 20, decision = success_norm,
+  sigma1 = sigma_crohn, sigma2 = sigma_crohn
+)
+oc_norm(theta1 = c(-50, -80, -110), theta2 = -50) # no effect, then two effects
+```
 
 Since 1.10-0 these functions also accept a `family`, which lets the normal
 approximation stand in for any one-parameter exponential family — together with
@@ -98,7 +123,33 @@ oc_nb(log(lambda_ctrl) + c(0, -0.3), rep(log(lambda_ctrl), 2))
 For time-to-event analysed by the normal approximation of the log-rank statistic,
 the standard error of the log hazard ratio scales as `2/sqrt(N_events)` under 1:1
 randomization — hence a sampling standard deviation of **σ = 2**, with `n` counted
-in events.
+in events. That prior is on the treatment contrast, not on the control arm.
+
+### Time-to-event with historical controls — experimental
+
+Borrowing historical *control* data for a time-to-event endpoint is
+experimental in this skill: there is no verified workflow for it. Say so, and
+point the user to the package demo `oc2S-tte`, which ships with RBesT:
+
+```r
+demo_file <- system.file("demo", "oc2S-tte.R", package = "RBesT")
+file.exists(demo_file) # read it with file.show(demo_file); run it with demo("oc2S-tte", package = "RBesT")
+```
+
+The demo derives a MAP prior for the control event rate (Poisson `gMAP` with
+a log-exposure offset, gamma mixture) and obtains operating characteristics
+by simulating trials with accrual and an event-driven cut-off. What to tell
+the user about it:
+
+- Its assumptions: constant hazards, administrative censoring only, no
+  drop-out. Its results are Monte Carlo estimates without a reported error.
+- It is example code of the package, not a validated function. The user is
+  responsible for adapting and checking it.
+
+You may explain the demo and help the user change its inputs (historical
+data, event rates, sample sizes, accrual). Do not write a trial simulator of
+your own, do not extend the demo's simulator, and do not present its results
+as RBesT output — beyond that, [escalate](./escalation.md).
 
 ## Probability of success
 
@@ -109,21 +160,31 @@ interim it is the posterior given the data observed so far; at the planning
 stage see
 [borrowing-design](./borrowing-design.md).
 
+**At an interim** only the remaining part of the trial is still to come. The
+final analysis is "prior, then interim data, then remaining data", so the
+interim posteriors are the priors for the remaining data, the sample sizes
+are the remaining ones, and the same posteriors are the design priors:
+
 ```r
+## interim after 20 of 60 active and 20 of 30 control patients
 post_ctrl <- postmix(rob_ctrl, r = 8, n = 20)
 post_trt <- postmix(vague_trt, r = 14, n = 20)
 
-pos <- pos2S(vague_trt, rob_ctrl, n1 = 60, n2 = 30, decision = delta_crit)
-pos(post_trt, post_ctrl)
+## predictive power (probability of success) for the remaining patients
+pos_interim <- pos2S(post_trt, post_ctrl, n1 = 60 - 20, n2 = 30 - 20, decision = delta_crit)
+pos_interim(post_trt, post_ctrl)
+
+## conditional power: the same remaining-data design at assumed true values
+oc_interim <- oc2S(post_trt, post_ctrl, n1 = 60 - 20, n2 = 30 - 20, decision = delta_crit)
+oc_interim(theta1 = 0.5, theta2 = 0.25)
 ```
 
-Note the split: the priors passed to `pos2S` are the **analysis** priors the
-final analysis will use, while the arguments to the returned function are the
-**design** priors. Mixing the two up is a classic error.
-
-Conditional power is the same call with point masses instead of posteriors —
-`oc*` evaluated at the assumed θ — while predictive power integrates the
-posterior, as above.
+Note the split: the priors passed to `pos2S` are those the analysis of the
+data still to come starts from — the analysis priors at the planning stage,
+the interim posteriors at an interim — while the arguments to the returned
+function are the **design** priors. Passing the original priors with the full
+sample sizes at an interim evaluates a new trial that ignores the interim
+data: a classic error. The package article `PoS_interim` works through this.
 
 ## Assurance over a design prior that links the arms
 
@@ -206,7 +267,10 @@ Settle with the user first: the control design prior, the planned effect and
 its scale, and whether uncertainty on the effect is wanted at all.
 
 ```r
-## control truth: the MAP prior itself (never the robust MAP prior)
+library(dplyr)
+library(purrr)
+
+## control truth: the MAP prior itself
 ctrl_design <- map_ctrl
 ## planned effect as a log odds ratio: 25% -> 45%
 delta_plan <- logit(0.45) - logit(0.25)
@@ -222,21 +286,26 @@ assurance_replicate <- function(seed) {
   theta_ctrl <- qmix(ctrl_design, u[, 1])
   theta_plan <- inv_logit(logit(theta_ctrl) + delta_plan)
   theta_unc <- inv_logit(logit(theta_ctrl) + qnorm(u[, 2], delta_plan, delta_sd))
-  c(
-    no_effect = mean(oc(theta_ctrl, theta_ctrl)), # both arms share one draw
-    planned_effect = mean(oc(theta_plan, theta_ctrl)),
-    uncertain_effect = mean(oc(theta_unc, theta_ctrl))
+  tibble(
+    scenario = c("no_effect", "planned_effect", "uncertain_effect"),
+    assurance = c(
+      mean(oc(theta_ctrl, theta_ctrl)), # both arms share one draw
+      mean(oc(theta_plan, theta_ctrl)),
+      mean(oc(theta_unc, theta_ctrl))
+    )
   )
 }
 
-replicates <- sapply(346879 + seq_len(n_rep), assurance_replicate)
-stopifnot(!anyNA(replicates))
+replicates <- map(346879 + seq_len(n_rep), assurance_replicate) |> list_rbind()
+stopifnot(!anyNA(replicates$assurance), nrow(replicates) == 3 * n_rep)
 
 ## estimate and its MCSE belong together: never report one without the other
-rbind(
-  estimate = rowMeans(replicates), # expected type I error, expected power
-  mcse = apply(replicates, 1, sd) / sqrt(n_rep)
-)
+replicates |>
+  summarise(
+    estimate = mean(assurance), # expected type I error, expected power
+    mcse = sd(assurance) / sqrt(n_rep),
+    .by = scenario
+  )
 ```
 
 `oc` is the two-sample design from above; run the same average for each design
@@ -292,4 +361,4 @@ scenario grids are therefore usually affordable; measure before optimizing.
 
 [borrowing-design](./borrowing-design.md) for which designs and scenarios to
 evaluate, [analysis](./analysis.md) for the posterior that feeds a PoS call,
-[prior-tuning](./prior-tuning.md) for the ESS of the prior.
+[prior-setup](./prior-setup.md) for the ESS of the prior.
