@@ -27,6 +27,9 @@ if (length(qmc_missing) > 0) {
 ## Snippets print plots; keep them out of the working directory.
 grDevices::pdf(NULL)
 
+## The skill must not teach deprecated calls: a deprecation is an error here.
+options(lifecycle_verbosity = "error")
+
 ## Snippets are checked for correctness, not for statistical precision.
 options(
   RBesT.MC.chains = 2,
@@ -219,6 +222,63 @@ if (length(stale) > 0) {
   )
 }
 
+## --- design specification example --------------------------------------------
+
+## The example block of design-spec.md must be valid YAML once the comment
+## prefix is removed, and it repeats the target version; keep it in step.
+spec_md <- file.path(ref_dir, "design-spec.md")
+if (file.exists(spec_md)) {
+  if (!requireNamespace("yaml", quietly = TRUE)) {
+    stop("design-spec.md: the 'yaml' package is needed to check the example block", call. = FALSE)
+  }
+  spec_lines <- readLines(spec_md, warn = FALSE)
+  spec_marks <- grep("^## (end )?rbest-design-spec$", spec_lines)
+  if (length(spec_marks) != 2) {
+    stop("design-spec.md: expected one example block between its two marker lines", call. = FALSE)
+  }
+  spec_block <- spec_lines[(spec_marks[1] + 1):(spec_marks[2] - 1)]
+  if (!all(startsWith(spec_block, "# "))) {
+    stop("design-spec.md: every line of the example block must start with '# '", call. = FALSE)
+  }
+  all_keys <- function(x) {
+    if (!is.list(x)) {
+      return(character())
+    }
+    c(names(x), unlist(lapply(x, all_keys), use.names = FALSE))
+  }
+  ## YAML reads a bare n, y, yes, no as a boolean: as a key and as a column name
+  load_spec <- function(lines, what) {
+    parsed <- tryCatch(
+      yaml::yaml.load(paste(lines, collapse = "\n")),
+      error = function(e) {
+        stop("design-spec.md: ", what, " is not valid YAML: ", conditionMessage(e), call. = FALSE)
+      }
+    )
+    if (length(intersect(all_keys(parsed), c("TRUE", "FALSE"))) > 0) {
+      stop("design-spec.md: a key of ", what, " is read as a boolean (n, y, yes, no)", call. = FALSE)
+    }
+    columns <- unlist(lapply(parsed$groups, function(group) group$historical_data$columns), recursive = FALSE)
+    if (!all(vapply(columns, is.character, logical(1)))) {
+      stop("design-spec.md: a column name of ", what, " is read as a boolean; quote it", call. = FALSE)
+    }
+    parsed
+  }
+  spec <- load_spec(substring(spec_block, 3), "the example block")
+  yaml_open <- grep("^```yaml$", spec_lines)
+  for (start in yaml_open) {
+    end <- start + which(spec_lines[-seq_len(start)] == "```")[1]
+    load_spec(spec_lines[(start + 1):(end - 1)], paste0("the yaml block at line ", start))
+  }
+  if (!same_version(as.character(spec$rbest_version), declared)) {
+    stop(
+      "design-spec.md states RBesT version ", spec$rbest_version,
+      " but the skill targets ", declared,
+      call. = FALSE
+    )
+  }
+  message("design-spec.md: the example block is valid YAML and states the target version.")
+}
+
 ## --- link integrity --------------------------------------------------------
 
 ref_files <- sort(list.files(ref_dir, pattern = "[.]md$", full.names = TRUE))
@@ -274,6 +334,11 @@ is_empty_symbol <- function(x) is.symbol(x) && !nzchar(as.character(x))
 
 called_names <- function(expr, acc = character()) {
   parts <- NULL
+  if (is.call(expr) && identical(expr[[1]], quote(`function`))) {
+    ## a function-valued argument of a lambda, `\(oc) oc(x)`, is not an API call
+    inner <- called_names(expr[[3]], called_names(expr[[2]]))
+    return(c(acc, setdiff(inner, names(expr[[2]]))))
+  }
   if (is.call(expr)) {
     head <- expr[[1]]
     if (is.name(head)) {
@@ -291,6 +356,11 @@ called_names <- function(expr, acc = character()) {
   acc
 }
 
+## The packages of the skill's code style (SKILL.md, "Code style") may be used
+## attached. They are detached after each file, so every reference file has to
+## attach what it uses itself.
+style_namespaces <- c("dplyr", "tibble", "purrr", "tidyr", "ggplot2")
+
 allowed_namespaces <- c(
   "RBesT",
   "base",
@@ -301,7 +371,8 @@ allowed_namespaces <- c(
   "methods",
   "tools",
   "R_GlobalEnv",
-  ""
+  "",
+  style_namespaces
 )
 
 check_symbols <- function(exprs, env, where) {
@@ -366,6 +437,9 @@ for (path in ref_files) {
     n_run <- n_run + 1L
   }
   restore_options(baseline_options)
+  for (pkg in intersect(search(), paste0("package:", style_namespaces))) {
+    detach(pkg, character.only = TRUE)
+  }
 }
 
 message(

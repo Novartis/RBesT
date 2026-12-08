@@ -33,6 +33,10 @@
 #' outcome \eqn{y_2} in sample 2 the critical value \eqn{y_{1,c}} for
 #' which the defined design will change the decision from 0 to 1 (or
 #' vice versa, depending on the decision function).
+#' Where the decision does not depend on the outcome \eqn{y_1} in
+#' sample 1, the critical value is `-Inf` or `Inf`, with the sign
+#' chosen such that comparing any \eqn{y_1} with it gives this constant
+#' decision.
 #' For two-sided decision functions, returns a list with components
 #' `lower_or_equal_than` and `higher_than`, containing the critical
 #' value functions for the lower and upper one-sided decision
@@ -373,7 +377,10 @@ decision2S_boundary_betaMix_atomic <- function(
 }
 
 
-boundary_extreme_value <- 1e100
+## Critical value for a constant decision: comparing any y1 with +/-Inf gives
+## the constant decision. Such values never enter arithmetic, as runs of
+## them are kept out of root brackets and interpolation.
+boundary_extreme_value <- Inf
 
 constant_boundary_value <- function(decision_true, lower.tail) {
   if (identical(isTRUE(decision_true), isTRUE(lower.tail))) {
@@ -384,7 +391,7 @@ constant_boundary_value <- function(decision_true, lower.tail) {
 }
 
 is_constant_boundary <- function(x) {
-  is.finite(x) & abs(x) >= boundary_extreme_value
+  is.infinite(x)
 }
 
 ## With a family-based sigma the decision can change more than once along

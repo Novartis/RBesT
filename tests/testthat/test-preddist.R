@@ -124,3 +124,120 @@ test_that("Predictive for a normal mixture evaluates correctly (normal)", {
     Teps = 1E-1
   )
 })
+
+## quantiles of a discrete distribution on 0, 1, ... with probability
+## mass pmf (covering all of the support with non-negligible mass),
+## defined as for stats::qbinom
+discrete_quantile_ref <- function(pmf, p, lower.tail) {
+  cdf <- cumsum(pmf)
+  ccdf <- rev(cumsum(rev(pmf)))[-1]
+  vapply(
+    p,
+    function(pp) {
+      if (lower.tail) {
+        min(which(cdf >= pp)) - 1
+      } else {
+        min(which(c(ccdf, 0) <= pp)) - 1
+      }
+    },
+    numeric(1)
+  )
+}
+
+test_that("qmix inverts both tails of beta-binomial mixtures", {
+  probs <- c(0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99)
+  pd_mixes <- list(
+    preddist(mixbeta(c(1, 10, 90)), n = 100),
+    preddist(mixbeta(c(0.7, 10, 90), c(0.3, 2, 8)), n = 100)
+  )
+  for (pd in pd_mixes) {
+    pmf <- dmix(pd, 0:100)
+    for (lower.tail in c(TRUE, FALSE)) {
+      q_ref <- discrete_quantile_ref(pmf, probs, lower.tail)
+      expect_equal(qmix(pd, probs, lower.tail = lower.tail), q_ref)
+      expect_equal(
+        qmix(pd, log(probs), lower.tail = lower.tail, log.p = TRUE),
+        q_ref
+      )
+    }
+    expect_equal(qmix(pd, c(0, 1)), c(0, 100))
+    expect_equal(qmix(pd, c(0, 1), lower.tail = FALSE), c(100, 0))
+    expect_equal(qmix(pd, c(0.5, NA, NaN)), c(qmix(pd, 0.5), NA, NaN))
+  }
+  ## p at the jumps of the distribution function
+  pd <- preddist(mixbeta(c(0.6, 2, 5), c(0.4, 4, 2)), n = 10)
+  ks <- 0:10
+  expect_equal(qmix(pd, pmix(pd, ks)), ks)
+  expect_equal(
+    qmix(pd, pmix(pd, ks, lower.tail = FALSE), lower.tail = FALSE),
+    ks
+  )
+  expect_equal(qmix(preddist(mixbeta(c(1, 2, 2)), n = 0), c(0, 0.5, 1)), c(0, 0, 0))
+})
+
+test_that("qmix inverts both tails of gamma-Poisson mixtures", {
+  probs <- c(0.001, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99, 0.999)
+  ## a single component and a mixture of two identical components
+  ## must match stats::qnbinom, including at the median, where the
+  ## distribution function jumps to exactly 0.5
+  pd_nbinom <- list(
+    preddist(mixgamma(c(1, 20, 10), likelihood = "poisson"), n = 10),
+    preddist(
+      mixgamma(c(0.5, 20, 10), c(0.5, 20, 10), likelihood = "poisson"),
+      n = 10
+    )
+  )
+  for (pd in pd_nbinom) {
+    for (lower.tail in c(TRUE, FALSE)) {
+      p_jumps <- pnbinom(0:40, size = 20, prob = 0.5, lower.tail = lower.tail)
+      for (p in list(probs, p_jumps)) {
+        q_ref <- qnbinom(p, size = 20, prob = 0.5, lower.tail = lower.tail)
+        expect_equal(qmix(pd, p, lower.tail = lower.tail), q_ref)
+        expect_equal(
+          qmix(pd, log(p), lower.tail = lower.tail, log.p = TRUE),
+          q_ref
+        )
+      }
+    }
+    expect_equal(qmix(pd, c(0, 1)), c(0, Inf))
+    expect_equal(qmix(pd, c(0, 1), lower.tail = FALSE), c(Inf, 0))
+    ## log probabilities close to 0 and far in the tails
+    log_p <- -c(1e-300, 1e-20, 1e-5, 0.01, 0.5, 1, 50, 1e5)
+    for (lower.tail in c(TRUE, FALSE)) {
+      expect_equal(
+        qmix(pd, log_p, lower.tail = lower.tail, log.p = TRUE),
+        qnbinom(log_p, 20, 0.5, lower.tail = lower.tail, log.p = TRUE)
+      )
+    }
+    expect_equal(qmix(pd, c(NaN, NA)), c(NaN, NA))
+  }
+  ## quantiles which are not attained as the weights sum to less than 1
+  mix_deficient <- mixgamma(
+    c(0.5, 20, 10),
+    c(0.5, 5, 2),
+    likelihood = "poisson"
+  )
+  mix_deficient[1, ] <- c(0.5, 0.49)
+  expect_warning(
+    q_deficient <- qmix(preddist(mix_deficient, n = 10), c(0.5, 0.995)),
+    "not attained"
+  )
+  expect_equal(is.nan(q_deficient), c(FALSE, TRUE))
+  pd <- preddist(
+    mixgamma(c(0.6, 15, 10), c(0.4, 30, 5), likelihood = "poisson"),
+    n = 10
+  )
+  pmf <- dmix(pd, 0:1000)
+  for (lower.tail in c(TRUE, FALSE)) {
+    expect_equal(
+      qmix(pd, probs, lower.tail = lower.tail),
+      discrete_quantile_ref(pmf, probs, lower.tail)
+    )
+  }
+  ks <- 0:60
+  expect_equal(qmix(pd, pmix(pd, ks)), ks)
+  expect_equal(
+    qmix(pd, pmix(pd, ks, lower.tail = FALSE), lower.tail = FALSE),
+    ks
+  )
+})

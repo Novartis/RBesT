@@ -52,13 +52,20 @@ read_mix_json(con, ..., rescale = TRUE)
 |---|---|
 | `plot(gmap_fit)$tau_forest` | No such element. The list is `traceBeta`, `traceTau`, `traceLogTau`, `densityBeta`, `densityTau`, `densityLogTau`, `densityThetaStar`, `densityThetaStarLink`, `forest_model` |
 | `oc1S(...)` returns numbers | It returns a **function**; call it with θ |
-| `pos2S(...)` arguments | Priors passed to `pos2S` are the analysis priors; the returned function takes the design priors (at an interim: the current posteriors), independent per arm |
+| `pos2S(...)` arguments | Priors and sample sizes passed to `pos2S` describe the analysis of the data still to come: at the planning stage the analysis priors and the full n, at an interim the interim posteriors and the **remaining** n. The returned function takes the design priors (at an interim: the same posteriors), independent per arm |
 | `sigma` must be global | It is a formal argument of the normal `oc*`/`pos*`/`preddist`/`decision*_boundary` methods, defaulting to `sigma(prior)` |
 | `update()` is cheap | `stats::update.default` re-runs the full MCMC from the stored `$call`; there is no `update.gMAP` method |
 | `tau.prior = c(a, b)` means two strata | With a *single* stratum it is read as the parameter pair (a, b). Multiple strata need one entry per stratum |
 | normal `gMAP` without `weights` | Allowed, but the fit cannot estimate a reference σ, so the resulting mixture has none and every downstream call must be given `sigma` |
 | `mixfit` needs raw samples | It also accepts `gMAP` and prediction objects directly |
 | `ess()` number is comparable across methods | It is not — `elir` (default), `moment` and `morita` answer slightly different questions. Always state the method |
+| `plot()`, `summary()`, `ess()`, … on a list of mixtures | The methods take **one** object. Loop over a named list; to overlay several mixtures in one figure, evaluate `dmix()` on a grid and plot with `ggplot2` — see [prior-setup](./prior-setup.md) |
+| `gmap_fit$fit`, `rstan::extract(gmap_fit$fit)`, `as.matrix(gmap_fit$fit, pars = )` | There is no `$fit` slot (removed in 1.10-0); it is `NULL`. Draws come from the object itself: `as_draws_rvars(gmap_fit)$tau`, or `as_draws_rvars(gmap_fit, variable = "tau")` |
+| `summary(mix)` is one number | It is a named vector: `mean`, `sd` and three quantiles. Take only `mean` and `sd` from it by name: `summary(mix)[["mean"]]`. **Never index the quantiles by name** — the names are formatted text that changes with `probs` (`" 2.5%"` with a leading blank, `"98%"` for 0.975 alone). Quantiles come from `qmix(mix, 0.025)`; in a table over a named list `map_dbl(prior, \(name) qmix(priors[[name]], 0.025))` |
+| `as.matrix(gmap_fit)` for the draws | Deprecated since 1.10-0. Use `as_draws_rvars()`, or `posterior::as_draws_matrix()` for a matrix |
+| `oc1Sdecision()`, `oc2Sdecision()` | Deprecated since 1.3-0. Use `decision1S()`, `decision2S()` |
+| `plot(mix, size = )` | Deprecated since 1.9-0. Use `linewidth` |
+| Calling an `oc2S` design function with `y2 = ` for critical values | Deprecated since 1.3-0. Use `decision2S_boundary()` |
 | `lower.tail` is cosmetic | It flips the inequality. Vector `lower.tail` with mixed elements makes the decision two-sided |
 
 Exported but superseded: `oc1Sdecision()` and `oc2Sdecision()`. If they appear in

@@ -18,7 +18,7 @@ The rest of this skill is written against **RBesT 1.12-1**. Have the user run
 
 | Error | Cause | Fix |
 |---|---|---|
-| `$fit` is `NULL`, or `rstan::extract` on a `gMAP` object fails | the raw `stanfit` slot was removed when posterior storage moved to `posterior` draws objects | use `as_draws()`, `as_draws_matrix()`, … or `as.matrix()` |
+| `$fit` is `NULL`, or `rstan::extract` on a `gMAP` object fails | the raw `stanfit` slot was removed when posterior storage moved to `posterior` draws objects | use `as_draws()`, `as_draws_rvars()`, `as_draws_matrix()`, … (`as.matrix()` on a `gMAP` object is deprecated) |
 | Warmup draws are missing | warmup is no longer stored | `options(RBesT.MC.save_warmup = TRUE)`, then `inc_warmup = TRUE` |
 | Code indexing draws by column position picks the wrong variable | variable order is now `theta`, `tau`, `beta`, `theta_pred`, `theta_resp_pred`, `lp__` | index by name |
 | `write_mix_json` now errors or warns | it refuses to silently round all weights to zero | raise `digits` |

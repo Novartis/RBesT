@@ -438,20 +438,120 @@ qmix.normMix <- function(mix, p, lower.tail = TRUE, log.p = FALSE) {
   qmix_impl(qnorm, mix, p, lower.tail, log.p)
 }
 
+## Quantile function of a discrete distribution with support 0, 1,
+## ..., qmax (qmax may be Inf) given its distribution function
+## cdf(q, lower.tail, log.p). As for stats::qbinom, the quantile is
+## the smallest k with P(X <= k) >= p for the lower tail and the
+## smallest k with P(X > k) <= p for the upper tail. A log
+## probability so close to 0 that the fuzz of the search swamps the
+## probability of the other tail is converted to that probability.
+## qstart(p, lower.tail, log.p) gives the size of the initial support
+## on which the distribution function is evaluated.
+qmix_discrete <- function(cdf, p, qmax, qstart, lower.tail, log.p) {
+  res <- rep.int(NA_real_, length(p))
+  res[is.nan(p)] <- NaN
+  invalid <- !is.na(p) & (if (log.p) p > 0 else p < 0 | p > 1)
+  if (any(invalid)) {
+    warning("NaNs produced")
+  }
+  res[invalid] <- NaN
+  p_max <- if (log.p) {
+    if (lower.tail) 0 else -Inf
+  } else {
+    if (lower.tail) 1 else 0
+  }
+  at_max <- !is.na(p) & !invalid & p == p_max
+  res[at_max] <- qmax
+  todo <- !is.na(p) & !invalid & !at_max
+  flip <- todo & log.p & p > -1e3 * qmix_discrete_fuzz
+  todo <- todo & !flip
+  if (any(todo)) {
+    res[todo] <- qmix_discrete_search(
+      cdf,
+      p[todo],
+      qmax,
+      qstart,
+      lower.tail,
+      log.p
+    )
+  }
+  if (any(flip)) {
+    res[flip] <- qmix_discrete_search(
+      cdf,
+      -expm1(p[flip]),
+      qmax,
+      qstart,
+      !lower.tail,
+      FALSE
+    )
+  }
+  res
+}
+
+## Search of the quantiles for p strictly within the support. As in
+## stats, p is fuzzed by a few machine epsilons such that a p which
+## equals the distribution function at k up to rounding maps to k
+## (for example the median of a negative binomial with prob = 0.5,
+## whose distribution function at the median is exactly 0.5 but is
+## evaluated slightly below it). The relative fuzz is the one stats
+## uses on the probability scale (R's nmath/qDiscrete_search.h); on
+## the log scale it is relative to |log(p)|, as is the rounding error
+## of the log distribution function, plus the absolute rounding error
+## of a log probability close to 0. The distribution function is
+## evaluated on 0, ..., m - 1, and m is doubled until all quantiles
+## are attained or the distribution function no longer changes.
+qmix_discrete_fuzz <- 8 * .Machine$double.eps
+qmix_discrete_search <- function(cdf, p, qmax, qstart, lower.tail, log.p) {
+  fuzz <- qmix_discrete_fuzz
+  shift <- if (log.p) fuzz * (1 - p) else fuzz * p
+  target <- if (lower.tail) {
+    p - shift
+  } else if (log.p) {
+    p + shift
+  } else {
+    ifelse(1 - p > 4 * fuzz, p + shift, p)
+  }
+  m <- min(max(qstart(p, lower.tail, log.p), 1), qmax)
+  dist_last <- NA
+  repeat {
+    dist <- if (m > 0) cdf(seq_len(m) - 1, lower.tail, log.p) else numeric()
+    ## count the support points below the quantile
+    q <- if (lower.tail) {
+      findInterval(target, dist, left.open = TRUE)
+    } else {
+      findInterval(-target, -dist, left.open = TRUE)
+    }
+    if (m >= qmax || all(q < m)) {
+      break
+    }
+    if (identical(dist[m], dist_last)) {
+      warning(
+        "Quantile not attained as the distribution function no longer ",
+        "changes. Are the mixture weights normalized?"
+      )
+      q[q == m] <- NaN
+      break
+    }
+    dist_last <- dist[m]
+    m <- min(2 * m, qmax)
+  }
+  q
+}
+
 #' @export
 qmix.betaBinomialMix <- function(mix, p, lower.tail = TRUE, log.p = FALSE) {
   assert_that(is.dlink_identity(attr(mix, "link")))
-  ## numerical evaluation
   n <- attr(mix, "n")
-  dist <- pmix.betaBinomialMix(mix, seq(0, n - 1))
-  if (log.p) {
-    p <- exp(p)
-  }
-  ind <- findInterval(p, dist)
-  if (!lower.tail) {
-    ind <- n - ind
-  }
-  ind
+  qmix_discrete(
+    function(q, lower.tail, log.p) {
+      pmix.betaBinomialMix(mix, q, lower.tail, log.p)
+    },
+    p,
+    qmax = n,
+    qstart = function(p, lower.tail, log.p) n,
+    lower.tail = lower.tail,
+    log.p = log.p
+  )
 }
 
 ## internal redefinition of negative binomial
@@ -472,27 +572,41 @@ qmix.betaBinomialMix <- function(mix, p, lower.tail = TRUE, log.p = FALSE) {
 #' @export
 qmix.gammaPoissonMix <- function(mix, p, lower.tail = TRUE, log.p = FALSE) {
   assert_that(is.dlink_identity(attr(mix, "link")))
-  ## numerical evaulation
   n <- attr(mix, "n")
-  eps <- 1e-6
-  plow <- if (log.p) {
-    min(c(eps, exp(p), (1 - exp(p)))) / 2
-  } else {
-    min(c(eps, p, (1 - p))) / 2
+  active <- mix[1, ] > 0
+  ## The support is unbounded, so the search needs a finite initial
+  ## range 0, ..., m - 1. Each component of the predictive is a
+  ## negative binomial (size a, prob b / (b + n)), whose quantile
+  ## .qnbinomAB gives exactly. The mixture quantile is at most the
+  ## largest component quantile q*: every component has F_i(q*) >= p,
+  ## so F(q*) = sum_i w_i F_i(q*) >= p (likewise for the upper tail).
+  ## The bound at the most extreme p covers all p, components with
+  ## zero weight are skipped and + 1 makes q* part of the range. The
+  ## quantiles themselves are found on the mixture distribution
+  ## function, and qmix_discrete_search extends the range should
+  ## rounding put a quantile beyond it.
+  qstart <- function(p, lower.tail, log.p) {
+    p_extreme <- if (lower.tail) max(p) else min(p)
+    max(.qnbinomAB(
+      rep.int(p_extreme, sum(active)),
+      mix[2, active],
+      mix[3, active],
+      n = n,
+      lower.tail = lower.tail,
+      log.p = log.p
+    )) +
+      1
   }
-  phigh <- 1 - plow
-  Nc <- ncol(mix)
-  qhigh <- max(.qnbinomAB(rep.int(phigh, Nc), mix[2, ], mix[3, ], n = n))
-
-  dist <- pmix.gammaPoissonMix(mix, seq(0, qhigh - 1))
-  if (log.p) {
-    p <- exp(p)
-  }
-  ind <- findInterval(p, dist)
-  if (!lower.tail) {
-    ind <- qhigh - ind
-  }
-  ind
+  qmix_discrete(
+    function(q, lower.tail, log.p) {
+      pmix.gammaPoissonMix(mix, q, lower.tail, log.p)
+    },
+    p,
+    qmax = Inf,
+    qstart = qstart,
+    lower.tail = lower.tail,
+    log.p = log.p
+  )
 }
 
 #' @export

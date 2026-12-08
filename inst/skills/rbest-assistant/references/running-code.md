@@ -71,8 +71,9 @@ compiles RBesT's Stan models together with large C++ dependencies: it needs a
 C++ toolchain, a lot of memory and tens of minutes, and it is the usual point
 of failure.
 
-1. R from <https://cran.r-project.org> (RBesT needs R ≥ 3.5.0; use a current
-   release, since binaries are built for current R versions only).
+1. R from <https://cran.r-project.org> (the code of this skill needs
+   R ≥ 4.1; use a current release, since binaries are built for current R
+   versions only).
 2. Install RBesT as a binary, preferably from Posit Public Package Manager
    (<https://packagemanager.posit.co>), which serves binaries for Windows,
    macOS and the common Linux distributions:
@@ -154,16 +155,25 @@ session with RBesT.
 5. The script stops with a clear message when RBesT is missing, sets
    `set.seed()`, prints every result under a label, prints the diagnostics that
    must be read before interpreting, and ends with `sessionInfo()`.
-6. It only uses RBesT and the packages that come with R, unless the user asked
-   for more (e.g. brms) or a recipe of this skill needs one (a QMC package
-   for the assurance recipe — ask which one the user's platform has); check for such a package at
-   the top, like for RBesT. It installs nothing and writes no files other than those announced in its
-   header.
+6. It only uses RBesT, the packages that come with R and those of the skill's
+   code style (`dplyr`, `ggplot2`, `posterior`, which RBesT installs; `tidyr`,
+   `purrr`), unless the user asked for more (e.g. brms) or a recipe of this
+   skill needs one (a QMC package for the assurance recipe — ask which one
+   the user's platform has). For every package that RBesT does not install,
+   give the install command as a comment in the header, e.g.
+   `## install.packages(c("purrr", "tidyr"))`, and check for it at the top,
+   like for RBesT. The script itself installs nothing and writes no files
+   other than those announced in its header.
 7. In the answer: say that nothing has been run, give no numbers, explain how
    to run the script and what to look at first, and offer to interpret the
    output if the user pastes or uploads it.
 8. When the analysis changes, reissue the complete script under the same name.
    One current file, not a series of patches.
+9. A script for a planned trial — deriving its prior or evaluating its
+   design — carries the design specification block
+   ([design-spec](./design-spec.md)) directly below the banner. The block
+   then replaces the banner's "Inputs and assumptions" lines; the other
+   banner lines stay.
 
 **Template.** Keep the frame; replace the numbered sections by the workflow
 that triage arrived at.

@@ -5,8 +5,10 @@ a predictive distribution, compare two arms, or extract shrinkage estimates.
 
 ## Conjugate updating with `postmix`
 
-`postmix(priormix, data, ...)` returns the posterior mixture. Pass either the raw
-data vector or summary statistics:
+`postmix(priormix, data, ...)` returns the posterior mixture. For a trial with
+a pre-specified prior, `priormix` is the mixture read from its JSON record
+with `read_mix_json()`, not a prior derived anew — ask for the file. Pass
+either the raw data vector or summary statistics:
 
 | Class | Summary form | Notes |
 |---|---|---|
@@ -64,6 +66,54 @@ common source of silently wrong answers.
 For the full decision-theoretic machinery — thresholds, boundaries, operating
 characteristics — go to [design](./design.md).
 
+## Final analysis of a two-arm trial with a MAP prior
+
+The primary analysis uses the pre-specified priors and decision rule, exactly
+as recorded. Report next to it what the prior contributed:
+
+1. The posterior probability and the decision under the pre-specified robust
+   MAP prior — the primary result.
+2. The same without borrowing (non-informative control prior).
+3. The posterior weight of the robust component and the ESS of the control
+   posterior: a robust weight well above its prior value signals prior-data
+   conflict.
+
+Further sensitivity analyses — other weights, a tipping point, an
+alternative heterogeneity prior — only if they were pre-specified or the
+user asks for them. Do not offer or run them unasked.
+
+```r
+library(dplyr)
+library(purrr)
+
+## pre-specified (in a trial: read_mix_json() from the recorded prior files)
+map_ctrl <- mixbeta(c(0.7, 18, 133), c(0.3, 3.5, 15))
+weight_planned <- 0.2
+prior_trt <- mixbeta(c(1, 1, 1))
+success <- decision2S(0.975, 0, lower.tail = FALSE)
+
+## trial data: 24 of 60 on active, 7 of 30 on control
+post_trt <- postmix(prior_trt, r = 24, n = 60)
+
+results <- tibble(weight = c(weight_planned, 1)) |> # 1 = no borrowing
+  mutate(
+    post_ctrl = map(weight, \(w) postmix(robustify(map_ctrl, weight = w, mean = 0.5), r = 7, n = 30)),
+    pr_benefit = map_dbl(post_ctrl, \(post) pmixdiff(post_trt, post, 0, lower.tail = FALSE)),
+    decision = map_dbl(post_ctrl, \(post) success(post_trt, post)), # 1 = success
+    robust_weight_post = map_dbl(post_ctrl, \(post) post["w", "robust"]),
+    ess_ctrl = map_dbl(post_ctrl, \(post) ess(post))
+  )
+select(results, -post_ctrl) # first row: primary analysis; second row: no borrowing
+
+## credible interval of the difference in the primary analysis
+qmixdiff(post_trt, results$post_ctrl[[1]], c(0.025, 0.5, 0.975))
+```
+
+**Tipping point — only when asked for.** The same table with a grid of
+weights from the pre-specified value towards 1, e.g.
+`c(weight_planned, 0.4, 0.6, 0.8, 1)`; the tipping point is the weight at
+which `decision` changes from 1 to 0.
+
 ## Prediction and shrinkage from a `gMAP` fit
 
 `predict()` on a `gMAP` object returns the posterior for each input group
@@ -109,4 +159,4 @@ Notes:
 ## Next steps
 
 [design](./design.md) for decisions and operating characteristics,
-[prior-tuning](./prior-tuning.md) for the ESS of the updated prior.
+[prior-setup](./prior-setup.md) for the ESS of the updated prior.

@@ -160,7 +160,7 @@ test_that("Normal boundary without any critical value in the requested range is 
   boundary <- decision2S_boundary(
     prior, prior, 20, 20, decision, family = poisson()
   )
-  expect_equal(boundary(-3), -1e100)
+  expect_equal(boundary(-3), -Inf)
   design <- oc2S(prior, prior, 20, 20, decision, family = poisson())
   expect_true(is.finite(design(log(0.1) - 0.3, log(0.1))))
 })
@@ -237,10 +237,10 @@ test_that("Normal boundary consumer keeps constant runs out of the spline", {
 
   expect_equal(
     consumer(c(1, 2.4, 4.6, 6)),
-    c(-1e100, -1e100, 1e100, 1e100)
+    c(-Inf, -Inf, Inf, Inf)
   )
   expect_equal(consumer(c(3, 4)), c(0, 1))
-  expect_true(all(abs(consumer(seq(2.51, 4.49, length.out = 21))) < 1e100))
+  expect_true(all(is.finite(consumer(seq(2.51, 4.49, length.out = 21)))))
 })
 
 test_that("Mixed lower.tail usage works for normal decision boundary calculation", {

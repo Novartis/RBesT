@@ -237,7 +237,7 @@ test_that("family boundary preserves an always-success binomial decision", {
       family = binomial()
     )
 
-    expect_equal(boundary(seq(-2, 1, 0.5)), rep(-1e100, 7))
+    expect_equal(boundary(seq(-2, 1, 0.5)), rep(-Inf, 7))
     expect_equal(
       oc2S(prior1, prior2, 20, 20, dec, family = binomial())(theta1, theta2),
       rep(1, 3)
@@ -306,9 +306,10 @@ test_that("family boundary does not interpolate across a constant region", {
   })
 
   for (x in result) {
-    constant <- which(x$boundary == -1e100)
-    incremental_constant <- which(x$incremental_boundary == -1e100)
-    expect_equal(constant, seq_len(max(constant)))
+    constant <- which(x$boundary == -Inf)
+    incremental_constant <- which(x$incremental_boundary == -Inf)
+    expect_gt(length(constant), 0)
+    expect_equal(constant, seq_along(constant))
     expect_true(all(is.finite(x$boundary[-constant])))
     expect_equal(incremental_constant, constant)
     expect_equal(
@@ -352,7 +353,7 @@ test_that("family boundary does not depend on the truths of earlier calls", {
   expect_equal(used(theta1, log(20)), fresh, tolerance = 1e-3)
 
   boundary <- decision2S_boundary(prior1, prior2, 20, 20, dec, family = poisson())
-  expect_true(abs(boundary(log(20), lim1 = c(-0.5, 0.5))) < 1e100)
+  expect_true(is.finite(boundary(log(20), lim1 = c(-0.5, 0.5))))
 })
 
 test_that("family boundary finds critical values far from the prior of sample 1", {
@@ -362,7 +363,7 @@ test_that("family boundary finds critical values far from the prior of sample 1"
   }
   expect_separates <- function(prior1, post2, n1, dec, critical) {
     direction <- if (attr(dec, "lower.tail")) -1 else 1
-    expect_lt(abs(critical), 1e100)
+    expect_true(is.finite(critical))
     expect_equal(dec(posterior(prior1, critical + direction * 0.01, n1), post2), 1)
     expect_equal(dec(posterior(prior1, critical - direction * 0.01, n1), post2), 0)
   }
@@ -473,7 +474,7 @@ test_that("constant family boundaries have the correct tail polarity", {
           case[setdiff(names(case), "family")]
         )
         boundary <- do.call(decision2S_boundary, args)
-        expected <- if (lower.tail) 1e100 else -1e100
+        expected <- if (lower.tail) Inf else -Inf
 
         expect_equal(
           boundary(seq(-1.1, -0.9, length.out = 3)),
