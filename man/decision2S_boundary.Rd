@@ -79,6 +79,10 @@ single argument. This function calculates in dependence of the
 outcome \eqn{y_2} in sample 2 the critical value \eqn{y_{1,c}} for
 which the defined design will change the decision from 0 to 1 (or
 vice versa, depending on the decision function).
+Where the decision does not depend on the outcome \eqn{y_1} in
+sample 1, the critical value is \code{-Inf} or \code{Inf}, with the sign
+chosen such that comparing any \eqn{y_1} with it gives this constant
+decision.
 For two-sided decision functions, returns a list with components
 \code{lower_or_equal_than} and \code{higher_than}, containing the critical
 value functions for the lower and upper one-sided decision
