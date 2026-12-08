@@ -1,7 +1,7 @@
 # API Gotchas and Global Options
 
 Load this instead of reconstructing a call from memory. Everything here was
-checked against the RBesT 1.12-1 sources.
+checked against the sources of the target version stated in `SKILL.md`.
 
 ## Verified signatures
 

@@ -66,7 +66,9 @@ oc(theta1 = c(0.4, 0.5), theta2 = c(0.25, 0.25))
 ```
 
 `decision2S_boundary(prior1, prior2, n1, n2, decision)` gives the critical value
-of arm 1 as a function of the arm 2 outcome.
+of arm 1 as a function of the arm 2 outcome. For a normal endpoint with
+`family` the critical value is `-Inf` or `Inf` at arm 2 outcomes for which
+the decision does not depend on arm 1.
 
 ## Normal endpoints and other exponential families
 

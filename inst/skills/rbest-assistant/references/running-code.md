@@ -176,7 +176,9 @@ session with RBesT.
    banner lines stay.
 
 **Template.** Keep the frame; replace the numbered sections by the workflow
-that triage arrived at.
+that triage arrived at. `<TARGET_VERSION>` stands for the target version
+stated at the top of `SKILL.md`: write that number in both places, never
+the token.
 
 ```r
 ## ---------------------------------------------------------------------------
@@ -192,7 +194,7 @@ that triage arrived at.
 ##   priors      : tau ~ HalfNormal(0, 1), intercept ~ Normal(0, 2^2)
 ##   robustify   : weight 0.2 on a vague component with mean 0.5
 ##   new data    : r = 10 responders out of n = 30
-## Written for  : RBesT 1.12-1
+## Written for  : RBesT <TARGET_VERSION>
 ## How to run   : source("rbest_map_prior_binary.R", echo = TRUE)
 ##                or: Rscript rbest_map_prior_binary.R > rbest_output.txt 2>&1
 ## Files written: none (under Rscript, plots go to Rplots.pdf)
@@ -203,8 +205,9 @@ if (!requireNamespace("RBesT", quietly = TRUE)) {
 }
 library(RBesT)
 cat("RBesT version:", as.character(packageVersion("RBesT")), "\n")
-if (packageVersion("RBesT") < "1.12.1") {
-  warning("Script was written for RBesT 1.12-1; results may differ.")
+written_for <- "<TARGET_VERSION>"
+if (packageVersion("RBesT") < written_for) {
+  warning("Script was written for RBesT ", written_for, "; results may differ.")
 }
 
 set.seed(34563)

@@ -196,28 +196,15 @@ if (length(dangling) > 0) {
 
 ## --- script template version -----------------------------------------------
 
-## The script template repeats the target version; keep it in step.
+## The target version is stated once, in SKILL.md. Reference files use the
+## token <TARGET_VERSION> where a script has to name it; the token is replaced
+## by the declared version before a block is run.
+version_token <- "<TARGET_VERSION>"
 template_md <- file.path(ref_dir, "running-code.md")
-template_lines <- readLines(template_md, warn = FALSE)
-template_versions <- c(
-  sub("^RBesT ", "", unlist(regmatches(
-    template_lines,
-    gregexpr("RBesT [0-9]+[.-][0-9]+[.-][0-9]+", template_lines)
-  ))),
-  gsub("^.*< \"|\"$", "", unlist(regmatches(
-    template_lines,
-    gregexpr("packageVersion[(]\"RBesT\"[)] < \"[0-9.-]+\"", template_lines)
-  )))
-)
-if (length(template_versions) == 0) {
-  stop("running-code.md: the script template states no RBesT version", call. = FALSE)
-}
-stale <- unique(template_versions[!vapply(template_versions, same_version, logical(1), b = declared)])
-if (length(stale) > 0) {
+if (!any(grepl(version_token, readLines(template_md, warn = FALSE), fixed = TRUE))) {
   stop(
-    "running-code.md states RBesT version(s) ",
-    paste(stale, collapse = ", "),
-    " but the skill targets ", declared,
+    "running-code.md: the script template must name the version as ", version_token,
+    ", not as a number",
     call. = FALSE
   )
 }
@@ -225,7 +212,7 @@ if (length(stale) > 0) {
 ## --- design specification example --------------------------------------------
 
 ## The example block of design-spec.md must be valid YAML once the comment
-## prefix is removed, and it repeats the target version; keep it in step.
+## prefix is removed.
 spec_md <- file.path(ref_dir, "design-spec.md")
 if (file.exists(spec_md)) {
   if (!requireNamespace("yaml", quietly = TRUE)) {
@@ -269,14 +256,7 @@ if (file.exists(spec_md)) {
     end <- start + which(spec_lines[-seq_len(start)] == "```")[1]
     load_spec(spec_lines[(start + 1):(end - 1)], paste0("the yaml block at line ", start))
   }
-  if (!same_version(as.character(spec$rbest_version), declared)) {
-    stop(
-      "design-spec.md states RBesT version ", spec$rbest_version,
-      " but the skill targets ", declared,
-      call. = FALSE
-    )
-  }
-  message("design-spec.md: the example block is valid YAML and states the target version.")
+  message("design-spec.md: the example block is valid YAML.")
 }
 
 ## --- link integrity --------------------------------------------------------
@@ -422,7 +402,7 @@ for (path in ref_files) {
   for (k in seq_along(blocks)) {
     block <- blocks[[k]]
     where <- sprintf("%s block %d (line %d)", basename(path), k, block$line)
-    exprs <- parse(text = paste(block$code, collapse = "\n"))
+    exprs <- parse(text = paste(gsub(version_token, declared, block$code, fixed = TRUE), collapse = "\n"))
     if (length(block$code) > 0 && grepl("^\\s*#\\s*verify:\\s*skip", block$code[1])) {
       message("   skip  ", where, " (marked `# verify: skip`)")
       n_skipped <- n_skipped + 1L

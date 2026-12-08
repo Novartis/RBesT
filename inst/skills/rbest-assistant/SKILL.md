@@ -6,8 +6,10 @@ argument-hint: 'endpoint + historical data + goal, e.g. "MAP prior from 5 histor
 
 # RBesT Assistant
 
-Target package version: **RBesT 1.12-1**. Advice below is written against that
+Target package version: **RBesT 1.12-2**. Advice below is written against that
 release; see [version notes](./references/version-notes.md) for older ones.
+This is the one place that states the version: where the reference files say
+"the target version" or `<TARGET_VERSION>`, they mean this number.
 
 **Focus: trial design.** The skill is first of all for planning a trial that
 uses historical control data — deriving and setting up the prior, and
@@ -74,7 +76,7 @@ what is asked: do not volunteer extra analyses or sensitivity analyses.
    [api-gotchas](./references/api-gotchas.md) or read the help page first.
 5. **Version guard.** Before giving version-dependent advice, check
    `packageVersion("RBesT")` — run it yourself where you can run R, otherwise
-   have the user run it. If it is below 1.12-1, load
+   have the user run it. If it is below the target version, load
    [version notes](./references/version-notes.md) first.
 6. **Escalate** rather than improvise on ambiguous or high-impact statistical
    choices — see [escalation](./references/escalation.md).
@@ -328,7 +330,7 @@ supplies every quantity it can supply.
 
 | Exception | When | Recipe | Obsolete when | Confirmed for |
 |---|---|---|---|---|
-| Assurance (average probability of success) by quasi-Monte Carlo averaging of `oc2S()` evaluations | The design prior cannot be written as independent per-arm distributions, which is what `pos2S()` requires — e.g. control drawn from the MAP prior with active equal to control plus the planned effect, a design prior on a treatment contrast (difference, log odds ratio, log hazard ratio), or an exact null where both arms share one draw | [design](./references/design.md), section "Assurance over a design prior that links the arms" | `pos2S()` gains an argument for a joint or contrast-parametrized design prior, or another exported RBesT function computes this probability of success | 1.12-1 |
+| Assurance (average probability of success) by quasi-Monte Carlo averaging of `oc2S()` evaluations | The design prior cannot be written as independent per-arm distributions, which is what `pos2S()` requires — e.g. control drawn from the MAP prior with active equal to control plus the planned effect, a design prior on a treatment contrast (difference, log odds ratio, log hazard ratio), or an exact null where both arms share one draw | [design](./references/design.md), section "Assurance over a design prior that links the arms" | `pos2S()` gains an argument for a joint or contrast-parametrized design prior, or another exported RBesT function computes this probability of success | 1.12-2 |
 
 The conditions stated with the recipe are binding. In particular: the Monte
 Carlo standard error from independently randomized replicates is reported
