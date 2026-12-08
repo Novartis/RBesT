@@ -885,34 +885,33 @@ Control Information.” *Biometrics* 70 (4): 1023–32.
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] MASS_7.3-66   dplyr_1.2.1   ggplot2_4.0.4 knitr_1.52    RBesT_1.12-1 
+    ## [1] MASS_7.3-66   dplyr_1.2.1   ggplot2_4.0.5 knitr_1.52    RBesT_1.12-2 
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.62           
-    ##  [4] bslib_0.12.0         QuickJSR_1.11.0      htmlwidgets_1.6.4   
-    ##  [7] inline_0.3.21        vctrs_0.7.3          tools_4.6.2         
-    ## [10] Rdpack_2.6.6         generics_0.1.4       stats4_4.6.2        
-    ## [13] parallel_4.6.2       tibble_3.3.1         pkgconfig_2.0.3     
-    ## [16] checkmate_2.3.4      RColorBrewer_1.1-3   S7_1.0.0            
-    ## [19] desc_1.4.3           distributional_0.9.0 RcppParallel_6.2.1  
-    ## [22] assertthat_0.2.1     lifecycle_1.0.5      stringr_1.6.0       
-    ## [25] compiler_4.6.2       farver_2.1.2         textshaping_1.1.0   
-    ## [28] statmod_1.5.2        codetools_0.2-20     htmltools_0.5.9     
-    ## [31] sass_0.5.0           bayesplot_1.17.0     yaml_2.3.12         
-    ## [34] Formula_1.2-6        pillar_1.11.1        pkgdown_2.2.1       
-    ## [37] jquerylib_0.1.4      cachem_1.1.0         StanHeaders_2.39.1.1
-    ## [40] abind_1.4-8          posterior_1.8.0      rstan_2.32.7        
-    ## [43] tidyselect_1.2.1     digest_0.6.39        stringi_1.8.9       
-    ## [46] mvtnorm_1.4-2        reshape2_1.4.5       labeling_0.4.3      
-    ## [49] fastmap_1.2.0        grid_4.6.2           cli_3.6.6           
-    ## [52] magrittr_2.0.5       loo_2.10.1           pkgbuild_1.4.8      
-    ## [55] withr_3.0.3          scales_1.4.0         backports_1.5.1     
-    ## [58] rmarkdown_2.32       matrixStats_1.5.0    otel_0.3.0          
-    ## [61] gridExtra_2.3.1      ragg_1.5.2           evaluate_1.0.5      
-    ## [64] rbibutils_2.4.1      rstantools_2.7.1     rlang_1.3.0         
-    ## [67] Rcpp_1.1.2           glue_1.8.1           jsonlite_2.0.0      
-    ## [70] plyr_1.8.9           R6_2.6.1             systemfonts_1.3.4   
-    ## [73] fs_2.1.0
+    ##  [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.63           
+    ##  [4] bslib_0.12.0         QuickJSR_1.11.0      inline_0.3.21       
+    ##  [7] vctrs_0.7.3          tools_4.6.2          Rdpack_2.6.6        
+    ## [10] generics_0.1.4       stats4_4.6.2         parallel_4.6.2      
+    ## [13] tibble_3.3.1         pkgconfig_2.0.3      checkmate_2.3.4     
+    ## [16] RColorBrewer_1.1-3   S7_1.0.1             desc_1.4.3          
+    ## [19] distributional_0.9.0 RcppParallel_6.2.1   assertthat_0.2.1    
+    ## [22] lifecycle_1.0.5      stringr_1.6.0        compiler_4.6.2      
+    ## [25] farver_2.1.2         textshaping_1.1.0    statmod_1.5.2       
+    ## [28] codetools_0.2-20     htmltools_0.5.9      sass_0.5.0          
+    ## [31] bayesplot_1.17.0     yaml_2.3.12          Formula_1.2-6       
+    ## [34] pillar_1.11.1        pkgdown_2.2.1        jquerylib_0.1.4     
+    ## [37] cachem_1.1.0         StanHeaders_2.39.1.1 abind_1.4-8         
+    ## [40] posterior_1.8.1      rstan_2.32.7         tidyselect_1.2.1    
+    ## [43] digest_0.6.39        stringi_1.8.9        mvtnorm_1.5-0       
+    ## [46] reshape2_1.4.5       labeling_0.4.3       fastmap_1.2.0       
+    ## [49] grid_4.6.2           cli_3.6.6            magrittr_2.0.5      
+    ## [52] loo_2.10.1           pkgbuild_1.4.8       withr_3.0.3         
+    ## [55] scales_1.4.0         backports_1.5.1      rmarkdown_2.32      
+    ## [58] matrixStats_1.5.0    otel_0.3.0           gridExtra_2.3.1     
+    ## [61] ragg_1.5.2           evaluate_1.0.5       rbibutils_2.4.1     
+    ## [64] rstantools_2.7.1     rlang_1.3.0          Rcpp_1.1.2          
+    ## [67] glue_1.8.1           jsonlite_2.0.0       plyr_1.8.9          
+    ## [70] R6_2.6.1             systemfonts_1.3.5    fs_2.1.0
 
 ## Exercise: calibrate to a fixed null-stopping probability
 

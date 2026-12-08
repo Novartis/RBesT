@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RBesT</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.12-1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.12-2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,11 +40,23 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Novartis/RBesT/blob/v1.12-1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Novartis/RBesT/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.12-1" id="rbest-112-1---november-20th-2026">RBesT 1.12-1 - November 20th, 2026<a class="anchor" aria-label="anchor" href="#rbest-112-1---november-20th-2026"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.12-2" id="rbest-112-2---december-8th-2026">RBesT 1.12-2 - December 8th, 2026<a class="anchor" aria-label="anchor" href="#rbest-112-2---december-8th-2026"></a></h2>
+<div class="section level3">
+<h3 id="enhancements-1-12-2">Enhancements<a class="anchor" aria-label="anchor" href="#enhancements-1-12-2"></a></h3>
+<ul><li>The experimental <code>rbest-assistant</code> AI agent skill has been refined with a focus on trial design: clearer guidance on the sample size rationale, robustification weights and design priors, and generated code in tidyverse and <code>posterior</code> style by default (needs R 4.1 or later). The choices made for a prior or a design can now be saved as a short YAML block, the design specification, and handed to a later session to continue without repeating the questions; it reproduces the inputs, not the generated code.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bugfixes-1-12-2">Bugfixes<a class="anchor" aria-label="anchor" href="#bugfixes-1-12-2"></a></h3>
+<ul><li><p><code>decision2S_boundary</code> for normal endpoints using the <code>family</code> argument now returns the critical value <code>-Inf</code> or <code>Inf</code> instead of <code>-1e100</code> or <code>1e100</code> for outcomes of sample 2 for which the decision does not depend on the outcome of sample 1. Comparing with <code>1e100</code> was unreliable, as the number can be read slightly differently depending on the platform. This also fixes a test failure in CRAN’s valgrind checks.</p></li>
+<li><p>Fix <code>qmix</code> for beta-binomial and gamma-Poisson mixtures, which gave wrong quantiles with <code>lower.tail = FALSE</code> and were too large by one when <code>p</code> equals the distribution function at a jump. <code>qmix</code> now uses the definition of discrete quantiles of <code><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">stats::qbinom</a></code>. Many thanks to Chen-Yang Su for reporting the issue and proposing a fix (GitHub PR <a href="https://github.com/Novartis/RBesT/issues/76" class="external-link">#76</a>).</p></li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.12-1" id="rbest-112-1---november-20th-2026">RBesT 1.12-1 - November 20th, 2026<a class="anchor" aria-label="anchor" href="#rbest-112-1---november-20th-2026"></a></h2><p class="text-muted">CRAN release: 2026-11-23</p>
 <div class="section level3">
 <h3 id="enhancements-1-12-1">Enhancements<a class="anchor" aria-label="anchor" href="#enhancements-1-12-1"></a></h3>
 <ul><li>New experimental <code>rbest-assistant</code> AI agent skill, which helps assistants such as Claude, Posit Assistant, GitHub Copilot or ChatGPT Codex guide RBesT workflows, from MAP priors to operating characteristics. It ships with the package under <code>inst/skills/</code> (see <code>system.file("skills/rbest-assistant", package = "RBesT")</code>), and the repository is a plugin marketplace that offers the skill (<code>rbest</code>) and an optional R connector (<code>rbest-r</code>). Each GitHub release also has the skill attached as <code>rbest-assistant.zip</code>, for apps that install skills by upload, such as Claude Desktop. See the new “AI assistant skill” article for installation and updates. The agent’s output is not validated by <code>RBesT</code> and can differ between runs; check the code and results, and have any analysis or design reviewed by a qualified statistician. The skill may change; feedback is welcome via GitHub issues.</li>

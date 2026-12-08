@@ -430,15 +430,15 @@ base_map
 ```
 
     ## EM for Normal Mixture Model
-    ## Log-Likelihood = -3070.438
+    ## Log-Likelihood = -3025.082
     ## 
     ## Univariate normal mixture
     ## Reference scale: 2
     ## Mixture Components:
-    ##   comp1      comp2      comp3     
-    ## w  0.5154646  0.3835506  0.1009847
-    ## m -0.2922758 -0.2854074 -0.3050081
-    ## s  0.2796752  0.6241498  1.1400817
+    ##   comp1        comp2        comp3       
+    ## w  0.642739476  0.349282469  0.007978055
+    ## m -0.305787533 -0.284479525  0.626324783
+    ## s  0.300724298  0.808306915  2.513753491
 
 At the interim we have even more knowledge available on the treatment
 effect through the interim data itself which we can include into the MAP
@@ -457,7 +457,7 @@ interim data collected) is:
 interim_pos_A(interim_A_combined)
 ```
 
-    ## [1] 0.4854039
+    ## [1] 0.4895584
 
 Note that we have not redefined `interim_pos_A`, such that this
 calculates the PoS for the phase III A trial taking into account that
@@ -471,7 +471,7 @@ interim_B_combined <- postmix(base_map, m = trials$logHR[4], se = trials$sem[4])
 interim_pos_B(interim_B_combined)
 ```
 
-    ## [1] 0.668698
+    ## [1] 0.6728933
 
 ### Use of historical information - MAC approach
 
@@ -492,10 +492,10 @@ kable(fitted(interim_map_mc), digits = 3)
 
 |         |   mean | median |    sd |   q2.5 |    q50 | q97.5 |
 |:--------|-------:|-------:|------:|-------:|-------:|------:|
-| PoC     | -0.249 | -0.240 | 0.247 | -0.815 | -0.240 | 0.245 |
-| PhII    | -0.252 | -0.252 | 0.149 | -0.570 | -0.252 | 0.033 |
-| PhIII_A | -0.217 | -0.218 | 0.123 | -0.456 | -0.218 | 0.028 |
-| PhIII_B | -0.237 | -0.237 | 0.128 | -0.492 | -0.237 | 0.014 |
+| PoC     | -0.244 | -0.237 | 0.247 | -0.803 | -0.237 | 0.256 |
+| PhII    | -0.253 | -0.253 | 0.148 | -0.565 | -0.253 | 0.028 |
+| PhIII_A | -0.216 | -0.217 | 0.124 | -0.452 | -0.217 | 0.034 |
+| PhIII_B | -0.238 | -0.240 | 0.127 | -0.496 | -0.240 | 0.014 |
 
 which we can extract as:
 
@@ -525,10 +525,10 @@ head(interim_map_post, n = 3)
 ```
 
     ##     variable
-    ## draw   theta[1]   theta[2]   theta[3]   theta[4]
-    ##    1 -0.0166556 -0.2564360 -0.1737863 -0.1059532
-    ##    2 -0.3608124 -0.2311934 -0.3130674 -0.1630082
-    ##    3 -0.3348687 -0.3720996 -0.3532428 -0.3177366
+    ## draw    theta[1]   theta[2]   theta[3]   theta[4]
+    ##    1 -0.01665557 -0.2564358 -0.1737859 -0.1059531
+    ##    2 -0.36081096 -0.2311935 -0.3130680 -0.1630083
+    ##    3 -0.33486805 -0.3720984 -0.3532415 -0.3177351
 
 2.  turn MCMC posterior sample into parametric mixture
 
@@ -544,7 +544,7 @@ interim_A_allcombined <- automixfit(interim_map_post[, "theta[3]"])
 interim_pos_A(interim_A_allcombined)
 ```
 
-    ## [1] 0.5095824
+    ## [1] 0.5072053
 
 which aligns with the published result under the assumption of full
 exchangeability.
@@ -557,7 +557,7 @@ interim_B_allcombined <- automixfit(interim_map_post[, "theta[4]"])
 interim_pos_B(interim_B_allcombined)
 ```
 
-    ## [1] 0.6393827
+    ## [1] 0.6433492
 
 ## Differential discounting
 
@@ -601,14 +601,14 @@ interim_B_diff_allcombined <- automixfit(interim_diff_map_post[, "theta[4]"])
 interim_pos_A(interim_A_diff_allcombined)
 ```
 
-    ## [1] 0.4856684
+    ## [1] 0.4866637
 
 ``` r
 
 interim_pos_B(interim_B_diff_allcombined)
 ```
 
-    ## [1] 0.6399282
+    ## [1] 0.6307082
 
 ## PoS for both phase III trials being successful
 
@@ -685,7 +685,7 @@ case)
 mean(interim_oc_A(interim_diff_map_post[, "theta[3]"]) * interim_oc_B(interim_diff_map_post[, "theta[4]"]))
 ```
 
-    ## [1] 0.3376244
+    ## [1] 0.3335827
 
 which is slightly larger than assuming independence:
 
@@ -703,9 +703,9 @@ This is due to dependence of the posteriors
 cor(interim_diff_map_post[, c("theta[3]", "theta[4]")])
 ```
 
-    ##           theta[3]  theta[4]
-    ## theta[3] 1.0000000 0.3193368
-    ## theta[4] 0.3193368 1.0000000
+    ##          theta[3] theta[4]
+    ## theta[3] 1.000000 0.300277
+    ## theta[4] 0.300277 1.000000
 
 For the full exchangeability case we have
 
@@ -714,7 +714,7 @@ For the full exchangeability case we have
 mean(interim_oc_A(interim_map_post[, "theta[3]"]) * interim_oc_B(interim_map_post[, "theta[4]"]))
 ```
 
-    ## [1] 0.3546893
+    ## [1] 0.3566703
 
 ## Summary
 
@@ -742,7 +742,7 @@ interim_pos_A(interim_A)
 interim_pos_A(interim_A_combined)
 ```
 
-    ## [1] 0.4854039
+    ## [1] 0.4895584
 
 ``` r
 
@@ -750,7 +750,7 @@ interim_pos_A(interim_A_combined)
 interim_pos_A(interim_A_allcombined)
 ```
 
-    ## [1] 0.5095824
+    ## [1] 0.5072053
 
 Phase III trial B:
 
@@ -768,7 +768,7 @@ interim_pos_B(interim_B)
 interim_pos_B(interim_B_combined)
 ```
 
-    ## [1] 0.668698
+    ## [1] 0.6728933
 
 ``` r
 
@@ -776,7 +776,7 @@ interim_pos_B(interim_B_combined)
 interim_pos_B(interim_B_allcombined)
 ```
 
-    ## [1] 0.6393827
+    ## [1] 0.6433492
 
 ## Appendix: MAP and MAC equivalence
 
@@ -824,15 +824,15 @@ base_map_2
 ```
 
     ## EM for Normal Mixture Model
-    ## Log-Likelihood = -15046.21
+    ## Log-Likelihood = -15268.17
     ## 
     ## Univariate normal mixture
     ## Reference scale: 2
     ## Mixture Components:
     ##   comp1       comp2       comp3       comp4       comp5      
-    ## w  0.44385300  0.19478193  0.19446502  0.10376121  0.06313884
-    ## m -0.30382579 -0.67249211  0.03509988 -0.53819934  0.36751167
-    ## s  0.24316468  0.40122287  0.35153659  1.06506282  0.72044933
+    ## w  0.42608575  0.19306192  0.18300280  0.12630556  0.07154397
+    ## m -0.29523616 -0.66505424  0.01580385 -0.42207169  0.17060295
+    ## s  0.24240045  0.38879196  0.35149268  1.10223265  0.67112496
 
 Now, combine the MAP prior (representing historical knowledge) with the
 interim data of trial A:
@@ -862,14 +862,14 @@ interim_A_allcombined_2
 ```
 
     ## EM for Normal Mixture Model
-    ## Log-Likelihood = 10627.54
+    ## Log-Likelihood = 10795.55
     ## 
     ## Univariate normal mixture
     ## Mixture Components:
     ##   comp1       comp2       comp3       comp4       comp5      
-    ## w  0.23368304  0.22553534  0.21293255  0.21007582  0.11777325
-    ## m -0.09844134 -0.21235731 -0.31343543 -0.10736880 -0.41157296
-    ## s  0.13244554  0.05797722  0.06451722  0.07655448  0.09513761
+    ## w  0.23264611  0.21245998  0.20827040  0.20367968  0.14294384
+    ## m -0.11377532 -0.10287457 -0.20533342 -0.30313795 -0.39512902
+    ## s  0.13721472  0.08046767  0.05877434  0.06321027  0.09652185
 
 Now let’s overlay the two posterior’s
 
@@ -891,14 +891,14 @@ The PoS is essentially the same
 interim_pos_A(interim_A_combined_2)
 ```
 
-    ## [1] 0.4900046
+    ## [1] 0.487858
 
 ``` r
 
 interim_pos_A(interim_A_allcombined_2)
 ```
 
-    ## [1] 0.4918219
+    ## [1] 0.4932344
 
 ### Formal MAP and MAC equivalence
 
@@ -969,31 +969,31 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] purrr_1.2.2      dplyr_1.2.1      bayesplot_1.17.0 ggplot2_4.0.4   
-    ## [5] knitr_1.52       RBesT_1.12-1    
+    ## [1] purrr_1.2.2      dplyr_1.2.1      bayesplot_1.17.0 ggplot2_4.0.5   
+    ## [5] knitr_1.52       RBesT_1.12-2    
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.62           
-    ##  [4] bslib_0.12.0         QuickJSR_1.11.0      htmlwidgets_1.6.4   
-    ##  [7] inline_0.3.21        vctrs_0.7.3          tools_4.6.2         
-    ## [10] Rdpack_2.6.6         generics_0.1.4       stats4_4.6.2        
-    ## [13] parallel_4.6.2       tibble_3.3.1         pkgconfig_2.0.3     
-    ## [16] checkmate_2.3.4      RColorBrewer_1.1-3   S7_1.0.0            
-    ## [19] desc_1.4.3           distributional_0.9.0 RcppParallel_6.2.1  
-    ## [22] assertthat_0.2.1     lifecycle_1.0.5      stringr_1.6.0       
-    ## [25] compiler_4.6.2       farver_2.1.2         textshaping_1.1.0   
-    ## [28] statmod_1.5.2        codetools_0.2-20     htmltools_0.5.9     
-    ## [31] sass_0.5.0           yaml_2.3.12          Formula_1.2-6       
-    ## [34] pillar_1.11.1        pkgdown_2.2.1        jquerylib_0.1.4     
-    ## [37] cachem_1.1.0         StanHeaders_2.39.1.1 abind_1.4-8         
-    ## [40] posterior_1.8.0      rstan_2.32.7         tidyselect_1.2.1    
-    ## [43] digest_0.6.39        stringi_1.8.9        mvtnorm_1.4-2       
-    ## [46] reshape2_1.4.5       labeling_0.4.3       fastmap_1.2.0       
-    ## [49] grid_4.6.2           cli_3.6.6            magrittr_2.0.5      
-    ## [52] loo_2.10.1           pkgbuild_1.4.8       withr_3.0.3         
-    ## [55] scales_1.4.0         backports_1.5.1      rmarkdown_2.32      
-    ## [58] matrixStats_1.5.0    otel_0.3.0           gridExtra_2.3.1     
-    ## [61] ragg_1.5.2           evaluate_1.0.5       rbibutils_2.4.1     
-    ## [64] rstantools_2.7.1     rlang_1.3.0          Rcpp_1.1.2          
-    ## [67] glue_1.8.1           jsonlite_2.0.0       plyr_1.8.9          
-    ## [70] R6_2.6.1             systemfonts_1.3.4    fs_2.1.0
+    ##  [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.63           
+    ##  [4] bslib_0.12.0         QuickJSR_1.11.0      inline_0.3.21       
+    ##  [7] vctrs_0.7.3          tools_4.6.2          Rdpack_2.6.6        
+    ## [10] generics_0.1.4       stats4_4.6.2         parallel_4.6.2      
+    ## [13] tibble_3.3.1         pkgconfig_2.0.3      checkmate_2.3.4     
+    ## [16] RColorBrewer_1.1-3   S7_1.0.1             desc_1.4.3          
+    ## [19] distributional_0.9.0 RcppParallel_6.2.1   assertthat_0.2.1    
+    ## [22] lifecycle_1.0.5      stringr_1.6.0        compiler_4.6.2      
+    ## [25] farver_2.1.2         textshaping_1.1.0    statmod_1.5.2       
+    ## [28] codetools_0.2-20     htmltools_0.5.9      sass_0.5.0          
+    ## [31] yaml_2.3.12          Formula_1.2-6        pillar_1.11.1       
+    ## [34] pkgdown_2.2.1        jquerylib_0.1.4      cachem_1.1.0        
+    ## [37] StanHeaders_2.39.1.1 abind_1.4-8          posterior_1.8.1     
+    ## [40] rstan_2.32.7         tidyselect_1.2.1     digest_0.6.39       
+    ## [43] stringi_1.8.9        mvtnorm_1.5-0        reshape2_1.4.5      
+    ## [46] labeling_0.4.3       fastmap_1.2.0        grid_4.6.2          
+    ## [49] cli_3.6.6            magrittr_2.0.5       loo_2.10.1          
+    ## [52] pkgbuild_1.4.8       withr_3.0.3          scales_1.4.0        
+    ## [55] backports_1.5.1      rmarkdown_2.32       matrixStats_1.5.0   
+    ## [58] otel_0.3.0           gridExtra_2.3.1      ragg_1.5.2          
+    ## [61] evaluate_1.0.5       rbibutils_2.4.1      rstantools_2.7.1    
+    ## [64] rlang_1.3.0          Rcpp_1.1.2           glue_1.8.1          
+    ## [67] jsonlite_2.0.0       plyr_1.8.9           R6_2.6.1            
+    ## [70] systemfonts_1.3.5    fs_2.1.0

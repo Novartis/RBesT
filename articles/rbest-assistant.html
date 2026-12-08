@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RBesT</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.12-1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.12-2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
       <h1>AI assistant skill</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Novartis/RBesT/blob/v1.12-1/vignettes/articles/rbest-assistant.Rmd" class="external-link"><code>vignettes/articles/rbest-assistant.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Novartis/RBesT/blob/main/vignettes/articles/rbest-assistant.Rmd" class="external-link"><code>vignettes/articles/rbest-assistant.Rmd</code></a></small>
       <div class="d-none name"><code>rbest-assistant.Rmd</code></div>
     </div>
 
@@ -286,6 +286,19 @@ it if Rscript isn’t found.</p>
 </blockquote>
 <p>For Windows and manual setups, see btw’s <a href="https://posit-dev.github.io/btw/reference/mcp.html" class="external-link">MCP
 documentation</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="saving-your-inputs">Saving your inputs<a class="anchor" aria-label="anchor" href="#saving-your-inputs"></a>
+</h2>
+<p>The agent can record the choices you made for a prior or a trial
+design as a short YAML block, the <em>design specification</em>: on
+request (“save my inputs as YAML”), and at the top of the R scripts it
+writes for a planned trial. Hand the block to a later session and the
+agent continues from your choices instead of repeating its questions.
+<strong>The specification reproduces the inputs only:</strong> the R
+code written from it can differ between agents and sessions, and results
+that involve MCMC can differ slightly between platforms and package
+versions.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

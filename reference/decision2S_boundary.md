@@ -111,8 +111,11 @@ For one-sided decision functions, returns a function with a single
 argument. This function calculates in dependence of the outcome \\y_2\\
 in sample 2 the critical value \\y\_{1,c}\\ for which the defined design
 will change the decision from 0 to 1 (or vice versa, depending on the
-decision function). For two-sided decision functions, returns a list
-with components `lower_or_equal_than` and `higher_than`, containing the
+decision function). Where the decision does not depend on the outcome
+\\y_1\\ in sample 1, the critical value is `-Inf` or `Inf`, with the
+sign chosen such that comparing any \\y_1\\ with it gives this constant
+decision. For two-sided decision functions, returns a list with
+components `lower_or_equal_than` and `higher_than`, containing the
 critical value functions for the lower and upper one-sided decision
 boundary components.
 

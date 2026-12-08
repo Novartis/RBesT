@@ -122,6 +122,15 @@ plot(bm)
 
 bmPred <- preddist(bm, n = 10)
 plot(bmPred)
+#> Warning: Computation failed in `stat_function()`.
+#> Caused by error:
+#> ! Assertion on 'r' failed: Must be of type 'integerish', but element 3 is not close to an integer.
+#> Warning: Computation failed in `stat_function()`.
+#> Caused by error:
+#> ! Assertion on 'r' failed: Must be of type 'integerish', but element 2 is not close to an integer.
+#> Warning: Computation failed in `stat_function()`.
+#> Caused by error:
+#> ! Assertion on 'r' failed: Must be of type 'integerish', but element 2 is not close to an integer.
 
 mdn <- qmix(bmPred, 0.5)
 mdn

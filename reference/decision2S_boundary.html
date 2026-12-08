@@ -19,7 +19,7 @@ boundary, the decision function will change between 0 (failure) and
 
     <a class="navbar-brand me-2" href="../index.html">RBesT</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.12-1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.12-2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@ boundary, the decision function will change between 0 (failure) and
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Decision Boundary for 2 Sample Designs</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Novartis/RBesT/blob/v1.12-1/R/decision2S_boundary.R" class="external-link"><code>R/decision2S_boundary.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Novartis/RBesT/blob/main/R/decision2S_boundary.R" class="external-link"><code>R/decision2S_boundary.R</code></a></small>
       <div class="d-none name"><code>decision2S_boundary.Rd</code></div>
     </div>
 
@@ -172,6 +172,10 @@ single argument. This function calculates in dependence of the
 outcome \(y_2\) in sample 2 the critical value \(y_{1,c}\) for
 which the defined design will change the decision from 0 to 1 (or
 vice versa, depending on the decision function).
+Where the decision does not depend on the outcome \(y_1\) in
+sample 1, the critical value is <code>-Inf</code> or <code>Inf</code>, with the sign
+chosen such that comparing any \(y_1\) with it gives this constant
+decision.
 For two-sided decision functions, returns a list with components
 <code>lower_or_equal_than</code> and <code>higher_than</code>, containing the critical
 value functions for the lower and upper one-sided decision
