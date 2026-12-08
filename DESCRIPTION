@@ -20,15 +20,38 @@ Authors@R: c(person("Novartis", "Pharma AG", role = "cph")
             ,person("Daniel", "Sabanés Bové", email="daniel.sabanes_bove@rconis.com", role = "ctb", comment = c(ORCID = "0000-0002-0176-9239"))
             ,person("Trustees of", "Columbia University", role="cph", comment="R/stanmodels.R, configure, configure.win")
 	    )
-Depends: R (>= 3.5.0)
-Imports: methods, Rcpp (>= 0.12.0), RcppParallel (>= 5.0.1), rstan (>=
-        2.32.0), rstantools (>= 2.4.0), posterior (>= 1.5.0),
-        assertthat, mvtnorm, Formula, checkmate, bayesplot (>= 1.4.0),
-        ggplot2, dplyr, stats, utils, matrixStats, statmod, abind,
-        rlang, jsonlite, lifecycle, Rdpack
-LinkingTo: BH (>= 1.72.0), Rcpp (>= 0.12.0), RcppEigen (>= 0.3.3.3.0),
-        RcppParallel (>= 5.0.1), rstan (>= 2.32.0), StanHeaders (>=
-        2.32.0)
+Depends:
+    R (>= 3.5.0)
+Imports:
+    methods,
+    Rcpp (>= 0.12.0),
+    RcppParallel (>= 5.0.1),
+    rstan (>= 2.32.0),
+    rstantools (>= 2.4.0),
+    posterior (>= 1.5.0),
+    assertthat,
+    mvtnorm,
+    Formula,
+    checkmate,
+    bayesplot (>= 1.4.0),
+    ggplot2,
+    dplyr,
+    stats,
+    utils,
+    matrixStats,
+    statmod,
+    abind,
+    rlang,
+    jsonlite,
+    lifecycle,
+    Rdpack
+LinkingTo:
+    BH (>= 1.72.0),
+    Rcpp (>= 0.12.0),
+    RcppEigen (>= 0.3.3.3.0),
+    RcppParallel (>= 5.0.1),
+    rstan (>= 2.32.0),
+    StanHeaders (>= 2.32.0)
 License: GPL (>=3)
 LazyData: true
 Biarch: true
@@ -36,9 +59,24 @@ NeedsCompilation: yes
 UseLTO: true
 URL: https://opensource.nibr.com/RBesT/
 BugReports: https://github.com/Novartis/RBesT/issues
-Suggests: rmarkdown, knitr, MASS, testthat (>= 2.0.0), foreach, purrr,
-        scales, tools, broom, tidyr, parallel, brms, glue, ragg, withr,
-        mirai, parallelly
+Suggests:
+    rmarkdown,
+    knitr,
+    MASS,
+    testthat (>= 2.0.0),
+    foreach,
+    purrr,
+    scales,
+    tools,
+    broom,
+    tidyr,
+    parallel,
+    brms,
+    glue,
+    ragg,
+    withr,
+    mirai,
+    parallelly
 VignetteBuilder: knitr
 SystemRequirements: GNU make, pandoc (>= 1.12.3), pngquant, C++17
 Encoding: UTF-8
@@ -46,17 +84,3 @@ Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2
 RdMacros: Rdpack
-Packaged: 2026-12-08 13:26:34 UTC; weberse2
-Author: Novartis Pharma AG [cph],
-  Sebastian Weber [aut, cre],
-  Beat Neuenschwander [ctb],
-  Heinz Schmidli [ctb],
-  Baldur Magnusson [ctb],
-  Yue Li [ctb],
-  Satrajit Roychoudhury [ctb],
-  Lukas A. Widmer [ctb] (ORCID: <https://orcid.org/0000-0003-1471-3493>),
-  Daniel Sabanés Bové [ctb] (ORCID:
-    <https://orcid.org/0000-0002-0176-9239>),
-  Trustees of Columbia University [cph] (R/stanmodels.R, configure,
-    configure.win)
-Maintainer: Sebastian Weber <sebastian.weber@novartis.com>
