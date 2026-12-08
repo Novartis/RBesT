@@ -1,3 +1,32 @@
+# RBesT 1.12-2 - December 8th, 2026
+
+## Enhancements
+
+* The experimental `rbest-assistant` AI agent skill has been refined with
+  a focus on trial design: clearer guidance on the sample size rationale,
+  robustification weights and design priors, and generated code in
+  tidyverse and `posterior` style by default (needs R 4.1 or later). The
+  choices made for a prior or a design can now be saved as a short YAML
+  block, the design specification, and handed to a later session to
+  continue without repeating the questions; it reproduces the inputs, not
+  the generated code.
+
+## Bugfixes
+
+* `decision2S_boundary` for normal endpoints using the `family` argument
+  now returns the critical value `-Inf` or `Inf` instead of `-1e100` or
+  `1e100` for outcomes of sample 2 for which the decision does not depend
+  on the outcome of sample 1. Comparing with `1e100` was unreliable, as the
+  number can be read slightly differently depending on the platform. This
+  also fixes a test failure in CRAN's valgrind checks.
+
+* Fix `qmix` for beta-binomial and gamma-Poisson mixtures, which
+  gave wrong quantiles with `lower.tail = FALSE` and were too large by
+  one when `p` equals the distribution function at a jump. `qmix` now
+  uses the definition of discrete quantiles of `stats::qbinom`. Many
+  thanks to Chen-Yang Su for reporting the issue and proposing a fix
+  (GitHub PR #76).
+
 # RBesT 1.12-1 - November 20th, 2026
 
 ## Enhancements

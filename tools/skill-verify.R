@@ -27,6 +27,9 @@ if (length(qmc_missing) > 0) {
 ## Snippets print plots; keep them out of the working directory.
 grDevices::pdf(NULL)
 
+## The skill must not teach deprecated calls: a deprecation is an error here.
+options(lifecycle_verbosity = "error")
+
 ## Snippets are checked for correctness, not for statistical precision.
 options(
   RBesT.MC.chains = 2,
@@ -193,30 +196,67 @@ if (length(dangling) > 0) {
 
 ## --- script template version -----------------------------------------------
 
-## The script template repeats the target version; keep it in step.
+## The target version is stated once, in SKILL.md. Reference files use the
+## token <TARGET_VERSION> where a script has to name it; the token is replaced
+## by the declared version before a block is run.
+version_token <- "<TARGET_VERSION>"
 template_md <- file.path(ref_dir, "running-code.md")
-template_lines <- readLines(template_md, warn = FALSE)
-template_versions <- c(
-  sub("^RBesT ", "", unlist(regmatches(
-    template_lines,
-    gregexpr("RBesT [0-9]+[.-][0-9]+[.-][0-9]+", template_lines)
-  ))),
-  gsub("^.*< \"|\"$", "", unlist(regmatches(
-    template_lines,
-    gregexpr("packageVersion[(]\"RBesT\"[)] < \"[0-9.-]+\"", template_lines)
-  )))
-)
-if (length(template_versions) == 0) {
-  stop("running-code.md: the script template states no RBesT version", call. = FALSE)
-}
-stale <- unique(template_versions[!vapply(template_versions, same_version, logical(1), b = declared)])
-if (length(stale) > 0) {
+if (!any(grepl(version_token, readLines(template_md, warn = FALSE), fixed = TRUE))) {
   stop(
-    "running-code.md states RBesT version(s) ",
-    paste(stale, collapse = ", "),
-    " but the skill targets ", declared,
+    "running-code.md: the script template must name the version as ", version_token,
+    ", not as a number",
     call. = FALSE
   )
+}
+
+## --- design specification example --------------------------------------------
+
+## The example block of design-spec.md must be valid YAML once the comment
+## prefix is removed.
+spec_md <- file.path(ref_dir, "design-spec.md")
+if (file.exists(spec_md)) {
+  if (!requireNamespace("yaml", quietly = TRUE)) {
+    stop("design-spec.md: the 'yaml' package is needed to check the example block", call. = FALSE)
+  }
+  spec_lines <- readLines(spec_md, warn = FALSE)
+  spec_marks <- grep("^## (end )?rbest-design-spec$", spec_lines)
+  if (length(spec_marks) != 2) {
+    stop("design-spec.md: expected one example block between its two marker lines", call. = FALSE)
+  }
+  spec_block <- spec_lines[(spec_marks[1] + 1):(spec_marks[2] - 1)]
+  if (!all(startsWith(spec_block, "# "))) {
+    stop("design-spec.md: every line of the example block must start with '# '", call. = FALSE)
+  }
+  all_keys <- function(x) {
+    if (!is.list(x)) {
+      return(character())
+    }
+    c(names(x), unlist(lapply(x, all_keys), use.names = FALSE))
+  }
+  ## YAML reads a bare n, y, yes, no as a boolean: as a key and as a column name
+  load_spec <- function(lines, what) {
+    parsed <- tryCatch(
+      yaml::yaml.load(paste(lines, collapse = "\n")),
+      error = function(e) {
+        stop("design-spec.md: ", what, " is not valid YAML: ", conditionMessage(e), call. = FALSE)
+      }
+    )
+    if (length(intersect(all_keys(parsed), c("TRUE", "FALSE"))) > 0) {
+      stop("design-spec.md: a key of ", what, " is read as a boolean (n, y, yes, no)", call. = FALSE)
+    }
+    columns <- unlist(lapply(parsed$groups, function(group) group$historical_data$columns), recursive = FALSE)
+    if (!all(vapply(columns, is.character, logical(1)))) {
+      stop("design-spec.md: a column name of ", what, " is read as a boolean; quote it", call. = FALSE)
+    }
+    parsed
+  }
+  spec <- load_spec(substring(spec_block, 3), "the example block")
+  yaml_open <- grep("^```yaml$", spec_lines)
+  for (start in yaml_open) {
+    end <- start + which(spec_lines[-seq_len(start)] == "```")[1]
+    load_spec(spec_lines[(start + 1):(end - 1)], paste0("the yaml block at line ", start))
+  }
+  message("design-spec.md: the example block is valid YAML.")
 }
 
 ## --- link integrity --------------------------------------------------------
@@ -274,6 +314,11 @@ is_empty_symbol <- function(x) is.symbol(x) && !nzchar(as.character(x))
 
 called_names <- function(expr, acc = character()) {
   parts <- NULL
+  if (is.call(expr) && identical(expr[[1]], quote(`function`))) {
+    ## a function-valued argument of a lambda, `\(oc) oc(x)`, is not an API call
+    inner <- called_names(expr[[3]], called_names(expr[[2]]))
+    return(c(acc, setdiff(inner, names(expr[[2]]))))
+  }
   if (is.call(expr)) {
     head <- expr[[1]]
     if (is.name(head)) {
@@ -291,6 +336,11 @@ called_names <- function(expr, acc = character()) {
   acc
 }
 
+## The packages of the skill's code style (SKILL.md, "Code style") may be used
+## attached. They are detached after each file, so every reference file has to
+## attach what it uses itself.
+style_namespaces <- c("dplyr", "tibble", "purrr", "tidyr", "ggplot2")
+
 allowed_namespaces <- c(
   "RBesT",
   "base",
@@ -301,7 +351,8 @@ allowed_namespaces <- c(
   "methods",
   "tools",
   "R_GlobalEnv",
-  ""
+  "",
+  style_namespaces
 )
 
 check_symbols <- function(exprs, env, where) {
@@ -351,7 +402,7 @@ for (path in ref_files) {
   for (k in seq_along(blocks)) {
     block <- blocks[[k]]
     where <- sprintf("%s block %d (line %d)", basename(path), k, block$line)
-    exprs <- parse(text = paste(block$code, collapse = "\n"))
+    exprs <- parse(text = paste(gsub(version_token, declared, block$code, fixed = TRUE), collapse = "\n"))
     if (length(block$code) > 0 && grepl("^\\s*#\\s*verify:\\s*skip", block$code[1])) {
       message("   skip  ", where, " (marked `# verify: skip`)")
       n_skipped <- n_skipped + 1L
@@ -366,6 +417,9 @@ for (path in ref_files) {
     n_run <- n_run + 1L
   }
   restore_options(baseline_options)
+  for (pkg in intersect(search(), paste0("package:", style_namespaces))) {
+    detach(pkg, character.only = TRUE)
+  }
 }
 
 message(
