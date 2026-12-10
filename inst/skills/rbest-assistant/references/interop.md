@@ -75,9 +75,16 @@ map_bin <- gMAP(cbind(r, n - r) ~ 1 | study,
 )
 
 posterior::variables(as_draws(map_bin))
-tau_draws <- posterior::as_draws_matrix(map_bin, variable = "tau")
-str(as_draws_rvars(map_bin))
+draws <- as_draws_rvars(map_bin) # one rvar per variable, dimensions kept
+draws$tau
+posterior::Pr(draws$tau > 0.5)
+posterior::summarise_draws(draws$theta_resp_pred)
 ```
+
+Prefer `rvar`s for own summaries of draws: they carry all draws through
+arithmetic (`exp(draws$theta_pred)`), fit into tibble columns and keep the
+chain structure for diagnostics. The MAP prior itself still comes from
+`automixfit(map_bin)`, not from summarising `theta_resp_pred`.
 
 `as_draws`, `as_draws_matrix`, `as_draws_array`, `as_draws_df`, `as_draws_list`
 and `as_draws_rvars` are all available. Warmup draws are dropped by default
@@ -86,8 +93,8 @@ and `as_draws_rvars` are all available. Warmup draws are dropped by default
 `tau`, `beta`, `theta_pred`, `theta_resp_pred`, `lp__` — names and meanings are
 unchanged, so only code indexing by column position is affected.
 
-`as.matrix()` still works on `gMAP` and prediction objects for a plain matrix of
-draws.
+`as.matrix()` on a `gMAP` object is deprecated since 1.10-0 and warns; use
+`posterior::as_draws_matrix(map_bin)` if a plain matrix of draws is needed.
 
 ## Saving and reloading mixtures
 

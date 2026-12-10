@@ -43,11 +43,6 @@ test_that("SBC data was up to date at package creation.", {
   expect_true(delta < 52. / 2.)
 })
 
-## match against respective rstanarm model
-test_that("gMAP matches RStanArm binomial family", {
-  skip("RStanArm has issues loading since 2024-01-02 on CI/CD systems.")
-})
-
 ## add test case with a single data
 test_that("gMAP processes single trial case", {
   map1 <- load_gmap_fixture("gmap_binomial_single_trial", type = "compact")
