@@ -2,7 +2,7 @@
 #'
 #' Add a non-informative component to a mixture prior.
 #'
-#' @param priormix orior (mixture of conjugate distributions).
+#' @param priormix prior (mixture of conjugate distributions).
 #' @param weight weight given to the non-informative component (0 < `weight` < 1).
 #' @param mean mean of the non-informative component. It is recommended to set this parameter explicitly.
 #' @param n number of observations the non-informative prior

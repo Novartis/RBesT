@@ -11,7 +11,7 @@ logit(mu)
 inv_logit(eta)
 }
 \arguments{
-\item{mu}{A numeric object with probabilies, with values in the in
+\item{mu}{A numeric object with probabilities, with values in
 the range \eqn{[0,1]}. Missing values (\code{NA}s) are allowed.}
 
 \item{eta}{A numeric object with log-odds values, with values in

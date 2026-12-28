@@ -64,7 +64,7 @@ for a beta distribution, the BetaBinomial.
 \item \code{preddist(normMix)}: Obtain the matching predictive distribution
 for a Normal with constant standard deviation. Note that the
 reference scale of the returned Normal mixture is meaningless
-as the individual components are updated appropriatley.
+as the individual components are updated appropriately.
 
 \item \code{preddist(gammaMix)}: Obtain the matching predictive distribution
 for a Gamma. Only Poisson likelihoods are supported.
@@ -91,7 +91,7 @@ Gamma \tab Exponential \tab Gamma-Exp (\emph{not supported}) \tab \code{n}, \cod
 # Example 1: predictive distribution from uniform prior.
 bm <- mixbeta(c(1, 1, 1))
 bmPred <- preddist(bm, n = 10)
-# predictive proabilities and cumulative predictive probabilities
+# predictive probabilities and cumulative predictive probabilities
 x <- 0:10
 d <- dmix(bmPred, x)
 names(d) <- x

@@ -1,6 +1,6 @@
 #' Exact Confidence interval for Binary Proportion
 #'
-#' This function calculates the exact confidendence interval for a
+#' This function calculates the exact confidence interval for a
 #' response rate presented by \eqn{n} and \eqn{r}.
 #'
 #' @param r Number of success or responder

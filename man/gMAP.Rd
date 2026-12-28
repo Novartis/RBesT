@@ -297,7 +297,7 @@ assumption can be relaxed to more than one \eqn{\tau}. That is,
 
 \deqn{\epsilon_h \sim N(0,\tau_{s(h)}^2)}{\epsilon_h ~ N(0,\tau_s(h)^2)}
 
-where \eqn{s(h)} assignes group \eqn{h} to one of \eqn{S}
+where \eqn{s(h)} assigns group \eqn{h} to one of \eqn{S}
 between-group heterogeneity strata.
 
 For example, in a situation with two randomized and four
@@ -456,7 +456,7 @@ tau_cat <- c(
   veryLarge = 1,
   stratified = Inf
 )
-# Interval probabilites (basically saying we are assuming
+# Interval probabilities (basically saying we are assuming
 # heterogeniety to be smaller than very large)
 diff(2 * pnorm(tau_cat * s, 0, tau_prior_sd))
 # Cumulative probabilities as 1-F

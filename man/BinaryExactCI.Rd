@@ -20,7 +20,7 @@ BinaryExactCI(r, n, alpha = 0.05, drop = TRUE)
 response rate
 }
 \description{
-This function calculates the exact confidendence interval for a
+This function calculates the exact confidence interval for a
 response rate presented by \eqn{n} and \eqn{r}.
 }
 \details{

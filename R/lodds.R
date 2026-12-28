@@ -6,7 +6,7 @@
 #' @description
 #' Calculates the logit (log-odds) and inverse-logit.
 #'
-#' @param mu A numeric object with probabilies, with values in the in
+#' @param mu A numeric object with probabilities, with values in
 #' the range \eqn{[0,1]}. Missing values (`NA`s) are allowed.
 #' @param eta A numeric object with log-odds values, with values in
 #' the range \eqn{[-\infty,\infty]}. Missing values (`NA`s) are allowed.

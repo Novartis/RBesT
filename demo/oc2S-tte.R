@@ -1,4 +1,4 @@
-## 2-sample operating characeristics for time-to-event analysis
+## 2-sample operating characteristics for time-to-event analysis
 ##
 ## Assumptions:
 ## - fixed sample size (aka events) per arm

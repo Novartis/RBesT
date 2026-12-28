@@ -18,7 +18,7 @@ transplant
 \description{
 Data set containing historical information for standard treatment
 for a phase IV trial in de novo transplant patients. The primary
-outcome is treament failure (binary).
+outcome is treatment failure (binary).
 }
 \references{
 \insertRef{neuenschwander2010}{RBesT}
