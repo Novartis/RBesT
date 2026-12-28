@@ -138,7 +138,7 @@ bmix_sum <- summary(bmix)
 # then calculate a and b of a matching beta
 ab_matched <- ms2beta(bmix_sum["mean"], bmix_sum["sd"])
 # finally take the sum of a and b which are equivalent
-# to number of responders/non-responders respectivley
+# to number of responders/non-responders respectively
 round(sum(ab_matched))
 
 ess(bmix, method = "morita")

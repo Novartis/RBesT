@@ -83,7 +83,7 @@ decision function is created.
 
 Note that whenever a \code{link} other than \code{identity} is
 requested, then the underlying densities are first transformed
-using the link function and then the probabilties for the
+using the link function and then the probabilities for the
 differences are calculated in the transformed space. Hence, for a
 binary endpoint the default \code{identity} link will calculate
 risk differences, the \code{logit} link will lead to decisions

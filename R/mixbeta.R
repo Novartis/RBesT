@@ -2,7 +2,7 @@
 #'
 #' @title Beta Mixture Density
 #'
-#' @description The Beta mixture density and auxilary functions.
+#' @description The Beta mixture density and auxiliary functions.
 #'
 #' @param ... List of mixture components.
 #' @param param Determines how the parameters in the list

@@ -72,8 +72,8 @@ define the decision boundary, see
 
 When calling the \code{oc1S} function, then internally the critical
 value \eqn{y_c} (using \code{\link[=decision1S_boundary]{decision1S_boundary()}}) is
-calculated and a function is returns which can be used to
-calculated the desired frequency which is evaluated as
+calculated and a function is returned which can be used to
+calculate the desired frequency which is evaluated as
 
 \deqn{ F(y_c|\theta). }
 }

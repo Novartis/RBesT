@@ -16,7 +16,7 @@ robustify(priormix, weight, mean, n = 1, ...)
 \method{robustify}{normMix}(priormix, weight, mean, n = 1, ..., sigma)
 }
 \arguments{
-\item{priormix}{orior (mixture of conjugate distributions).}
+\item{priormix}{prior (mixture of conjugate distributions).}
 
 \item{weight}{weight given to the non-informative component (0 < \code{weight} < 1).}
 

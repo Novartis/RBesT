@@ -13,6 +13,6 @@ fill(x, value)
 }
 \description{
 Returns the numeric input object with the value given and respects
-dimensionalty and type of input.
+dimensionality and type of input.
 }
 \keyword{internal}

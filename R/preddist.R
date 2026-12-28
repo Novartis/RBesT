@@ -36,7 +36,7 @@
 #' # Example 1: predictive distribution from uniform prior.
 #' bm <- mixbeta(c(1, 1, 1))
 #' bmPred <- preddist(bm, n = 10)
-#' # predictive proabilities and cumulative predictive probabilities
+#' # predictive probabilities and cumulative predictive probabilities
 #' x <- 0:10
 #' d <- dmix(bmPred, x)
 #' names(d) <- x
@@ -92,7 +92,7 @@ preddist.betaMix <- function(mix, n = 1, ...) {
 #' @describeIn preddist Obtain the matching predictive distribution
 #'     for a Normal with constant standard deviation. Note that the
 #'     reference scale of the returned Normal mixture is meaningless
-#'     as the individual components are updated appropriatley.
+#'     as the individual components are updated appropriately.
 #' @param sigma The fixed reference scale of a normal mixture. If left
 #'     unspecified, the default reference scale of the mixture is
 #'     assumed.

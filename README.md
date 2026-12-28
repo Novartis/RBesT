@@ -19,7 +19,7 @@ starting with the [Getting started with `RBesT`
 
 For a brief 15 minute introduction to using `RBesT`, have a look at
 the [ESMARConf 2023
-tutoral](https://youtu.be/w90j-PLwWDc?si=coN1t1emYPGlT5mT).
+tutorial](https://youtu.be/w90j-PLwWDc?si=coN1t1emYPGlT5mT).
 
 The `rbest-assistant` AI skill helps assistants such as Claude, Posit
 Assistant, GitHub Copilot or ChatGPT Codex guide RBesT workflows, from

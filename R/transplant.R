@@ -2,7 +2,7 @@
 #'
 #' Data set containing historical information for standard treatment
 #' for a phase IV trial in de novo transplant patients. The primary
-#' outcome is treament failure (binary).
+#' outcome is treatment failure (binary).
 #'
 #' @format A data frame with 4 rows and 3 variables:
 #' \describe{

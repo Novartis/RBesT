@@ -41,7 +41,7 @@
 #'
 #' Note that whenever a `link` other than `identity` is
 #' requested, then the underlying densities are first transformed
-#' using the link function and then the probabilties for the
+#' using the link function and then the probabilities for the
 #' differences are calculated in the transformed space. Hence, for a
 #' binary endpoint the default `identity` link will calculate
 #' risk differences, the `logit` link will lead to decisions

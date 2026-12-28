@@ -12,7 +12,7 @@
 #' returns a function which calculates its probability of success.
 #' The probability of success is the frequency with which the decision
 #' function is evaluated to 1 under the assumption of a given true
-#' distribution of the data implied by a distirbution of the
+#' distribution of the data implied by a distribution of the
 #' parameters \eqn{\theta_1} and \eqn{\theta_2}.
 #'
 #' The calculation is analogous to the operating characeristics

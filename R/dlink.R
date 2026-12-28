@@ -106,7 +106,7 @@ canonical_dlink <- function(mix) {
 #' Fill numeric objects
 #'
 #' Returns the numeric input object with the value given and respects
-#' dimensionalty and type of input.
+#' dimensionality and type of input.
 #'
 #' @param x Input numeric object.
 #' @param value Value filled.

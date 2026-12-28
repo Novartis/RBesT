@@ -50,7 +50,7 @@ are interpreted. See details.}
 \code{s}, or \code{n}.
 }
 \description{
-The Beta mixture density and auxilary functions.
+The Beta mixture density and auxiliary functions.
 }
 \details{
 Each entry in the \code{...} argument list is expected to

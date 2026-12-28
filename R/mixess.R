@@ -334,7 +334,7 @@ ess.gammaMix <- function(
     if (lik == "exp") {
       return(unname(coef[1]))
     }
-    stop("Unkown likelihood")
+    stop("Unknown likelihood")
   }
 
   ## Morita method
